@@ -1,7 +1,8 @@
-// Regras do Codenames, sem nada de tela.
-// Sem servidor: o código da sala + a rodada sorteiam sempre o mesmo tabuleiro e a mesma chave em qualquer celular.
+// Regras do Gatilho, sem nada de tela.
+// A semente da partida + a rodada sorteiam sempre o mesmo tabuleiro e a mesma chave em qualquer aparelho.
+// Escrito sem recursos novos do JavaScript, para abrir no navegador de TVs antigas.
 const Regras = (() => {
-  const CLASSICO = 'BDFGLM', FACIL = 'NPRSTV', CONS = CLASSICO + FACIL, VOG = 'AEIOU';
+  const CONS = 'BDFGLMNPRSTV', VOG = 'AEIOU';
   const EVITAR = new Set('PUTA PUTO PIRU PIPI TETA RABO BOBA BOBO TARA FODA FODE NUDE NUDA PEDO NEGA NEGO TOLA TOLO FEDE GAGA RAPE MIJO NAZI'.split(' '));
   const limpa = s => [...new Set(s.trim().split(/\s+/))];
   const LISTAS = { facil: limpa(PALAVRAS.facil) };
@@ -24,20 +25,19 @@ const Regras = (() => {
   }
   const arruma = s => s.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase().slice(0, 4);
   const valido = c => c.length === 4 && [...c].every((l, i) => (i % 2 ? VOG : CONS).includes(l));
-  const pacote = c => FACIL.includes(c[0]) ? 'facil' : 'classico';
-  function novoCodigo(tipo) {
+  function novoCodigo() {
     const de = s => s[Math.floor(Math.random() * s.length)];
     let c;
-    do c = de(tipo === 'facil' ? FACIL : CLASSICO) + de(VOG) + de(CONS) + de(VOG); while (EVITAR.has(c));
+    do c = de(CONS) + de(VOG) + de(CONS) + de(VOG); while (EVITAR.has(c));
     return c;
   }
-  // 9 da equipe que começa, 8 da outra, 7 neutras e 1 assassino
-  function tabuleiro(codigo, rodada) {
-    const lista = LISTAS[pacote(codigo)], porVolta = Math.floor(lista.length / 25);
+  // 9 da equipe que começa, 8 da outra, 7 de moradores e 1 dinamite
+  function tabuleiro(semente, rodada, pacote) {
+    const lista = LISTAS[pacote], porVolta = Math.floor(lista.length / 25);
     const volta = Math.floor((rodada - 1) / porVolta), pos = (rodada - 1) % porVolta;
     // a lista só é embaralhada de novo quando acaba: palavras não se repetem entre rodadas
-    const palavras = embaralha(lista, sorteio(codigo + '/' + volta)).slice(pos * 25, pos * 25 + 25);
-    const r = sorteio(codigo + '#' + rodada), comeca = r() < .5 ? 'a' : 'b', outra = comeca === 'a' ? 'b' : 'a';
+    const palavras = embaralha(lista, sorteio(semente + '/' + volta)).slice(pos * 25, pos * 25 + 25);
+    const r = sorteio(semente + '#' + rodada), comeca = r() < .5 ? 'a' : 'b', outra = comeca === 'a' ? 'b' : 'a';
     const chave = embaralha([...Array(9).fill(comeca), ...Array(8).fill(outra), ...Array(7).fill('n'), 'x'], r);
     return { palavras, chave, comeca };
   }
@@ -55,7 +55,7 @@ const Regras = (() => {
       else if (j.t === 'abre' && !s.abertas.has(j.i)) {
         const c = tab.chave[j.i];
         s.abertas.add(j.i); s.palpites++;
-        if (c === 'x') { s.vencedor = rival(s.vez); s.motivo = 'assassino'; }
+        if (c === 'x') { s.vencedor = rival(s.vez); s.motivo = 'dinamite'; }
         else {
           if (c in s.faltam && --s.faltam[c] === 0) { s.vencedor = c; s.motivo = 'palavras'; }
           else if (c !== s.vez || (s.dica && s.dica.n && s.palpites > s.dica.n)) troca();
@@ -64,6 +64,6 @@ const Regras = (() => {
     }
     return s;
   }
-  return { LISTAS, arruma, valido, pacote, novoCodigo, tabuleiro, situacao, EVITAR };
+  return { LISTAS, arruma, valido, novoCodigo, tabuleiro, situacao, EVITAR };
 })();
 if (typeof module !== 'undefined') module.exports = Regras;

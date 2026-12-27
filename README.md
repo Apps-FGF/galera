@@ -1,39 +1,47 @@
 # G*alera
 
-Hub de jogos para família e amigos, com o visual da G./LAB. O primeiro jogo é o Codenames, em português.
+Hub de jogos para família e amigos, com o visual da G./LAB: https://apps-fgf.github.io/galera/
 
-HTML, CSS e JS puros, sem build, sem conta e sem servidor. Para abrir no computador: `npx http-server` nesta pasta.
+HTML, CSS e JS puros, sem build e sem conta. Cada jogo mora na própria pasta e tem a própria identidade.
 
-## Como o Codenames funciona
+## Gatilho (`gatilho/`)
 
-- Um aparelho é a mesa: tabuleiro, placar e um código de sala de 4 letras.
-- O espião-mestre digita o código no próprio celular e vê a chave.
-- O código e o número da rodada sorteiam sempre o mesmo tabuleiro e a mesma chave. Por isso não há servidor, e as jogadas da mesa não aparecem nos outros aparelhos.
-- A partida aberta fica só no `localStorage` do aparelho, na chave `glab-jogos-codenames`.
+Duelo de palavras no velho oeste, com as regras do Codenames. Dois bandos, as Cascavéis e os Coiotes. Cada um tem um **Xerife**, e os outros são os **Pistoleiros**.
 
-## Arquivos
+- **Assistir** (`gatilho/#tv`): TV ou celular. Mostra só o tabuleiro, ao vivo, sem o segredo e sem poder mexer.
+- **Xerife** (`gatilho/#xerife`): vê de quem é cada palavra, dá as dicas e marca as palavras.
+
+Os aparelhos se encontram por um código de 4 letras ou pelo QR code da TV.
+
+### Sincronização
+
+Cada mudança manda a partida inteira para serviços MQTT públicos e gratuitos (lista em `gatilho/config.js`), que guardam a última e repassam aos outros aparelhos. O jogo usa todos ao mesmo tempo, então basta um no ar. Vale sempre a versão mais nova. Sem internet, o Xerife continua jogando, e os outros recebem tudo quando a conexão volta.
+
+Os serviços são públicos: quem souber o código pode entrar na sala. Só passam por eles o código, as jogadas e as dicas, nenhum dado pessoal.
+
+### Arquivos
 
 | Arquivo | O que tem |
 | --- | --- |
-| `config.js` | Nome do hub, nomes das equipes e opções de tempo |
+| `config.js` | Nomes dos bandos, tempos e serviços de sincronização |
 | `palavras.js` | Lista de palavras (fáceis e as demais) |
 | `regras.js` | Sorteio e regras, sem nada de tela |
-| `app.js` | Telas |
-| `styles.css` | Visual. `--marca` é o laranja do G*alera; `--a` e `--b` são as cores das equipes |
-| `sw.js` | Uso sem internet. Troque o nome do `CACHE` a cada versão, mantendo o começo `glab-galera-` |
-| `icons/` | Ícone do app: `icon.svg` e os PNGs feitos a partir dele |
-| `testes/regras.js` | Teste das regras: `node testes/regras.js` |
+| `sala.js` | Sincronização |
+| `app.js`, `estilo.css`, `cena.svg` | Telas, visual e a cena do duelo |
+| `qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), licença MIT |
 
-**Cuidado:** mudar `palavras.js` ou o sorteio em `regras.js` muda os tabuleiros. Todos os celulares precisam abrir a mesma versão.
-
-## Publicação
-
-Pelo GitHub Pages, a partir da branch `gh-pages`, no endereço https://apps-fgf.github.io/galera/. Mudanças entram na `main` e depois vão para a `gh-pages`.
+O código evita recursos novos de JavaScript e CSS para abrir no navegador de TVs antigas (testado no Chromium 68). Mudar `palavras.js` ou o sorteio em `regras.js` muda os tabuleiros: todos os aparelhos precisam abrir a mesma versão.
 
 ## Incluir um jogo
 
-Crie uma tela `<main id="nome-do-jogo" class="tela" hidden>` no `index.html` e acrescente uma linha na lista `JOGOS` do `app.js`.
+Crie uma pasta com o jogo e acrescente uma linha em `JOGOS`, no `config.js` da raiz. Inclua os arquivos na lista do `sw.js`.
+
+## Publicação
+
+Pelo GitHub Pages, a partir da branch `gh-pages`. Mudanças entram na `main` e depois vão para a `gh-pages`. Troque o nome do `CACHE` no `sw.js` a cada versão, mantendo o começo `glab-galera-`.
+
+Testes: `node testes/regras.js` e `node testes/servicos.js` (precisa de internet). Os dois rodam no GitHub a cada mudança na `main`.
 
 ## Marca
 
-O G é sempre branco. Só o `*` e os acentos levam o laranja (`#FF7A2E`). A fonte é a Jost.
+No hub, o G é sempre branco e só o `*` e os acentos levam o laranja (`#FF7A2E`), com a fonte Jost. No Gatilho, as fontes são Rye e Zilla Slab. As três têm licença SIL Open Font License.

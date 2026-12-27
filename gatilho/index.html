@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gatilho</title>
+<meta name="description" content="Gatilho: duelo de palavras no velho oeste, para jogar com a TV e o celular.">
+<meta name="theme-color" content="#2b120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Galera">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-xerife" viewBox="0 0 48 48"><g fill="currentColor"><path d="M24.0 5.0L29.2 14.9L40.5 14.5L34.5 24.0L40.5 33.5L29.2 33.1L24.0 43.0L18.8 33.1L7.5 33.5L13.5 24.0L7.5 14.5L18.7 14.9z"/><circle cx="24.0" cy="5.0" r="2.5"/><circle cx="40.5" cy="14.5" r="2.5"/><circle cx="40.5" cy="33.5" r="2.5"/><circle cx="24.0" cy="43.0" r="2.5"/><circle cx="7.5" cy="33.5" r="2.5"/><circle cx="7.5" cy="14.5" r="2.5"/></g><circle cx="24" cy="24" r="6.500" fill="none" stroke="var(--furo,#2b120c)" stroke-width="1.600"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 48 48"><path d="M5 10h38v25H5zM16 41h16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-a" viewBox="0 0 24 24"><path d="M12 1l8 11-8 11-8-11zM12 7l-3.600 5 3.600 5 3.600-5z" fill="currentColor" fill-rule="evenodd"/></symbol>
+  <symbol id="i-b" viewBox="0 0 24 24"><path d="M15 2A10.500 10.500 0 1 0 22 16.500 9 9 0 0 1 15 2z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M3 11h5v12H3zM9.500 11h5v12h-5zM16 11h5v12h-5z" fill="#e5482a"/><path d="M2 14.500h20v3H2z" fill="#f3d9a4"/><path d="M12 11c0-5 2-6 6-6" fill="none" stroke="#f3d9a4" stroke-width="1.600"/><path d="M19 1l.9 2.600 2.700.4-2 1.900.5 2.700-2.100-1.300-2.400 1.300.6-2.700-1.900-1.900 2.700-.4z" fill="#ffc23d"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-convidar" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 11.500V20h14v-8.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M8.500 5l-4 4 4 4M5 9h9a5 5 0 0 1 0 10h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/></symbol>
+</svg>
+
+<main id="t-inicio" class="tela cena" hidden>
+  <a class="ic" href="../" aria-label="Voltar aos jogos"><svg><use href="#i-voltar"/></svg></a>
+  <div class="titulo"><h1>Gatilho</h1><p>Uma palavra dispara todas as outras</p></div>
+  <div class="papeis">
+    <a class="placa" id="ir-tv" href="#tv"><svg><use href="#i-tv"/></svg><span><b>Assistir ao duelo</b>Na TV ou no celular, só o tabuleiro</span></a>
+    <a class="placa" href="#xerife"><svg><use href="#i-xerife"/></svg><span><b>Sou Xerife</b>Vejo o segredo e comando a partida</span></a>
+    <button class="liso" data-abre="d-regras">Como jogar</button>
+  </div>
+</main>
+
+<main id="t-codigo" class="tela meio" hidden>
+  <a class="ic" href="#" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></a>
+  <div class="coluna">
+    <svg class="grande"><use href="#i-xerife"/></svg>
+    <h1>Xerife</h1>
+    <form class="f-codigo" data-papel="xerife">
+      <label for="cod-x">Já tem uma sala na TV ou com o outro Xerife? Digite o código dela.</label>
+      <div class="linha"><input id="cod-x" class="codigo" placeholder="Código" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="cheio">Entrar</button></div>
+      <p class="erro" role="alert"></p>
+    </form>
+    <a class="botao" href="#xerife-nova">Criar uma sala nova</a>
+  </div>
+</main>
+
+<main id="t-espera" class="tela meio" hidden>
+  <a class="ic" href="#" aria-label="Sair da sala"><svg><use href="#i-voltar"/></svg></a>
+  <div class="convite">
+    <div class="qr" id="qr"></div>
+    <div>
+      <p>Código da sala</p>
+      <strong class="cod" id="e-cod"></strong>
+      <p id="e-txt"></p>
+      <form class="f-codigo" data-papel="tv">
+        <label for="cod-t">Quer assistir a outra sala?</label>
+        <div class="linha"><input id="cod-t" class="codigo" placeholder="Código" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="botao">Assistir</button></div>
+        <p class="erro" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<main id="t-preparo" class="tela meio" hidden>
+  <a class="ic" href="#" aria-label="Sair da sala"><svg><use href="#i-voltar"/></svg></a>
+  <div class="coluna">
+    <p>Código da sala</p>
+    <strong class="cod" id="p-cod"></strong>
+    <button class="botao" data-convidar>Chamar a TV e o outro Xerife</button>
+    <fieldset><legend>Palavras</legend><div class="seg" id="pacotes"></div></fieldset>
+    <fieldset><legend>Tempo por vez</legend><div class="seg" id="tempos"></div></fieldset>
+    <button class="cheio" id="comecar">Começar o duelo</button>
+  </div>
+</main>
+
+<main id="t-aviso" class="tela meio" hidden>
+  <a class="ic" href="#" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></a>
+  <div class="coluna"><h1 id="a-tit"></h1><p id="a-txt" role="status"></p><a class="cheio" id="a-ir" href="#">Voltar ao início</a></div>
+</main>
+
+<main id="t-jogo" class="tela" hidden>
+  <header class="topo">
+    <a class="ic" href="#" aria-label="Sair da sala"><svg><use href="#i-voltar"/></svg></a>
+    <div class="sala"><b id="j-cod"></b><span id="j-rod"></span></div>
+    <button class="ic" id="j-conv" data-convidar aria-label="Chamar a TV e o outro Xerife"><svg><use href="#i-convidar"/></svg></button>
+  </header>
+  <div class="placar" id="placar"></div>
+  <div class="vez" id="vez" role="status"></div>
+  <div class="grade" id="grade"></div>
+  <footer class="acoes" id="acoes"></footer>
+</main>
+<p id="rede" role="status" hidden>Sem conexão. Tentando de novo…</p>
+
+<dialog id="d-dica"><form id="f-dica">
+  <h2>Dar a dica</h2>
+  <input id="dica" aria-label="Palavra da dica" placeholder="Uma palavra" maxlength="24" autocomplete="off">
+  <p>Quantas palavras ela liga?</p>
+  <div class="nums" id="nums"></div>
+  <button class="botao" type="button" data-fecha>Cancelar</button>
+</form></dialog>
+
+<dialog id="d-convite"><div>
+  <h2>Sala <span class="cod" id="c-cod"></span></h2>
+  <p>Na TV, abra <b id="c-url"></b>, escolha Assistir ao duelo e digite o código.</p>
+  <button class="botao" data-link="tv">Enviar link para assistir</button>
+  <button class="botao" data-link="xerife">Enviar link para o outro Xerife</button>
+  <p class="erro" id="c-msg" role="status"></p>
+  <button class="botao" id="terminar">Terminar este duelo</button>
+  <button class="cheio" data-fecha>Fechar</button>
+</div></dialog>
+
+<dialog id="d-regras"><div>
+  <h2>Como jogar</h2>
+  <ol>
+    <li>Formem dois bandos. Cada um tem um Xerife, e os outros são os Pistoleiros.</li>
+    <li>Só os Xerifes veem de quem é cada palavra. Os Pistoleiros olham o tabuleiro na TV ou no celular.</li>
+    <li>O Xerife dá uma dica: uma palavra e um número. “Oceano, 2” quer dizer que duas palavras do bando têm a ver com oceano.</li>
+    <li>Os Pistoleiros dizem as palavras, uma por vez, e um Xerife marca. Podem dar tantos tiros quanto o número da dica, mais um.</li>
+    <li>Acertou, continua. Se a palavra for de um morador ou do outro bando, a vez passa.</li>
+    <li>Quem acertar a dinamite perde na hora. Ganha o bando que achar todas as suas palavras primeiro.</li>
+  </ol>
+  <p>O bando que começa tem 9 palavras, o outro tem 8. A dica não pode ser uma palavra que ainda está no tabuleiro, nem uma parte dela.</p>
+  <button class="cheio" data-fecha>Entendi</button>
+</div></dialog>
+
+<script src="config.js"></script>
+<script src="palavras.js"></script>
+<script src="regras.js"></script>
+<script src="qrcode.js"></script>
+<script src="sala.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

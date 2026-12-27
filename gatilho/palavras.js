@@ -1,5 +1,5 @@
-// Palavras do Codenames. Uma por espaço, até 9 letras, sem repetir.
-// Mudar a lista muda os tabuleiros: todos os celulares precisam abrir a mesma versão da página.
+// Palavras do Gatilho. Uma por espaço, até 9 letras, sem repetir.
+// Mudar a lista muda os tabuleiros: todos os aparelhos precisam abrir a mesma versão.
 const PALAVRAS = {
   // concretas, boas para jogar com crianças (também entram na lista completa)
   facil: `abacaxi abelha água anel aranha arroz árvore avião bala balão balde baleia banana banco banheira barata barco batata bicicleta
