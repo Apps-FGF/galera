@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G*alera</title>
+<meta name="claude:search" content="G*alera, hub de jogos para família e amigos, com o Codenames em português. A mesa abre o tabuleiro de 25 palavras, e os espiões-mestres abrem a chave no próprio celular com um código de sala de quatro letras. Tem dicas, cronômetro, placar e regras. Visual preto e grafite, com equipes laranja e roxa. Também chamado de código secreto.">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-title" content="Galera">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-agente" viewBox="0 0 100 114">
+    <path d="M75.46 46.54A36 36 0 1 0 86 72H51.98" fill="none" stroke="#fff" stroke-width="10"/>
+    <g class="chapeu"><path d="M26 32C27 14 33 5 41 5c5 0 6 3 10 3s6-4 11-3c8 1 12 12 13 26z"/><path d="M4 34c14 8 78 8 92-3 1 9-18 17-46 17S5 43 4 34z"/><path d="M26.5 26c14 5 34 5 48 0l.6 6c-15 5-34 5-49.2 0z" fill="#0b0b0c"/></g>
+  </symbol>
+  <symbol id="i-galera" viewBox="8 8 142 84"><path d="M75.46 24.54A36 36 0 1 0 86 50H51.98" fill="none" stroke="#fff" stroke-width="10"/><path d="M122 12v40M104.700 22l34.600 20M104.700 42l34.600-20" stroke="var(--marca)" stroke-width="9"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.3 9.6c.2-3.6 5.6-3.4 5.4-.2-.1 2-2.7 2-2.7 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M8.5 5 4.5 9l4 4M5 9h9a5 5 0 0 1 0 10h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12.2 12H21v3.4M17 12v2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-caveira" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5c-5 0-8.5 3.4-8.5 8 0 3 1.500 5 3.500 6.200V20a1.500 1.500 0 0 0 1.500 1.500h7A1.500 1.500 0 0 0 17 20v-3.300c2-1.200 3.500-3.200 3.500-6.200 0-4.600-3.500-8-8.500-8zM8.500 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM12 13.500l1.300 2.500h-2.600z" fill="currentColor"/></symbol>
+</svg>
+
+<!-- Hub G*alera: preto, grafite e branco, com o laranja da marca só nos acentos. O G é sempre branco. -->
+<main id="hub" class="tela">
+  <header class="marca"><svg aria-hidden="true"><use href="#i-galera"/></svg><b id="nome" aria-label="Galera">G*alera</b><i></i><span>G./LAB</span></header>
+  <div id="jogos"></div>
+</main>
+
+<main id="codenames" class="tela" hidden>
+  <header class="topo"><button class="ic" data-ir="hub" aria-label="Voltar aos jogos"><svg><use href="#i-voltar"/></svg></button><span></span><button class="ic" data-regras aria-label="Como jogar"><svg><use href="#i-ajuda"/></svg></button></header>
+  <div class="entrada">
+    <div class="capa"><svg aria-hidden="true"><use href="#i-agente"/></svg><h1>Codenames</h1><p>Duas equipes, 25 palavras, uma dica por vez.</p></div>
+    <div class="opcoes">
+      <button id="continuar" class="cheio" hidden></button>
+      <section>
+        <h2>Abrir a mesa</h2>
+        <p>Neste aparelho fica o tabuleiro que todos veem.</p>
+        <fieldset><legend>Palavras</legend><div class="seg" id="pacotes"></div></fieldset>
+        <fieldset><legend>Tempo por vez</legend><div class="seg" id="tempos"></div></fieldset>
+        <button id="nova" class="cheio">Começar partida</button>
+      </section>
+      <form id="entrar">
+        <h2>Sou espião-mestre</h2>
+        <p>Digite o código que aparece na mesa para ver a chave.</p>
+        <div class="linha"><input id="codigo" aria-label="Código da sala" placeholder="Código" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="cinza">Ver a chave</button></div>
+        <p class="erro" id="erro" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<main id="mesa" class="tela jogo" hidden>
+  <header class="topo"><button class="ic" data-ir="codenames" aria-label="Sair da mesa"><svg><use href="#i-voltar"/></svg></button><div class="sala"><b id="m-cod"></b><span id="m-rod"></span></div><button class="ic" data-regras aria-label="Como jogar"><svg><use href="#i-ajuda"/></svg></button></header>
+  <div class="placar" id="placar"></div>
+  <div class="vez" id="vez" aria-live="polite"></div>
+  <div class="grade" id="tab"></div>
+  <footer class="acoes" id="acoes"></footer>
+</main>
+
+<main id="chave" class="tela jogo" hidden>
+  <header class="topo"><button class="ic" data-ir="codenames" aria-label="Sair da chave"><svg><use href="#i-voltar"/></svg></button><div class="sala"><b id="c-cod"></b><span>chave</span></div><button class="ic" data-regras aria-label="Como jogar"><svg><use href="#i-ajuda"/></svg></button></header>
+  <div class="rodada"><button class="ic" id="r-menos" aria-label="Rodada anterior"><svg><use href="#i-voltar"/></svg></button><b id="r-num"></b><button class="ic vira" id="r-mais" aria-label="Próxima rodada"><svg><use href="#i-voltar"/></svg></button></div>
+  <div class="vez" id="c-info"></div>
+  <div class="grade" id="c-tab"></div>
+  <footer class="acoes"><button class="cinza" id="esconder"></button></footer>
+</main>
+
+<dialog id="d-dica"><form method="dialog" id="f-dica">
+  <h2>Dica do espião-mestre</h2>
+  <input id="dica" aria-label="Palavra da dica" placeholder="Palavra (opcional)" maxlength="24" autocomplete="off">
+  <p>Quantas palavras ela liga?</p>
+  <div class="nums" id="nums"></div>
+  <button class="cinza" type="button" data-fecha>Cancelar</button>
+</form></dialog>
+
+<dialog id="d-espiar"><div>
+  <h2>Só para espião-mestre</h2>
+  <p>Jogando com um aparelho só? Vire a tela para longe da equipe e segure o botão para ver a chave.</p>
+  <div class="grade mini" id="e-tab"></div>
+  <button class="cheio" id="segurar">Segure para ver</button>
+  <button class="cinza" data-fecha>Fechar</button>
+</div></dialog>
+
+<dialog id="d-regras"><div>
+  <h2>Como jogar</h2>
+  <ol>
+    <li>Formem duas equipes. Cada uma escolhe um espião-mestre, e só ele vê a chave.</li>
+    <li>O espião-mestre dá uma dica: uma palavra e um número. “Oceano, 2” quer dizer que duas palavras da equipe têm a ver com oceano.</li>
+    <li>A equipe toca nas palavras uma por vez. Pode tentar até o número da dica mais uma.</li>
+    <li>Acertou, continua. Se a palavra for neutra ou da outra equipe, a vez passa.</li>
+    <li>Quem abrir o assassino perde na hora. Ganha quem achar todas as suas palavras primeiro.</li>
+  </ol>
+  <p>A equipe que começa tem 9 palavras, a outra tem 8. A dica não pode ser uma palavra que ainda está fechada na mesa, nem uma parte dela.</p>
+  <button class="cheio" data-fecha>Entendi</button>
+</div></dialog>
+
+<dialog id="d-nova"><div>
+  <h2>Começar outra partida?</h2>
+  <p>A partida aberta e o placar dela serão apagados.</p>
+  <button class="cheio" id="nova-sim">Começar outra</button>
+  <button class="cinza" data-fecha>Cancelar</button>
+</div></dialog>
+
+<script src="config.js"></script>
+<script src="palavras.js"></script>
+<script src="regras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
