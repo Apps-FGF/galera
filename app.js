@@ -217,4 +217,7 @@ function comeca(dado) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => est);
 hot?.ready ? hot.ready(comeca) : comeca(hot?.data);
+
+// abre sem internet no endereço próprio; na página do Claude isso não existe
+if ('serviceWorker' in navigator && location.hostname.endsWith('.github.io')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }

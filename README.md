@@ -20,9 +20,15 @@ HTML, CSS e JS puros, sem build, sem conta e sem servidor. Para abrir no computa
 | `regras.js` | Sorteio e regras, sem nada de tela |
 | `app.js` | Telas |
 | `styles.css` | Visual. `--marca` é o laranja do G*alera; `--a` e `--b` são as cores das equipes |
+| `sw.js` | Uso sem internet. Troque o nome do `CACHE` a cada versão, mantendo o começo `glab-galera-` |
+| `icons/` | Ícone do app: `icon.svg` e os PNGs feitos a partir dele |
 | `testes/regras.js` | Teste das regras: `node testes/regras.js` |
 
 **Cuidado:** mudar `palavras.js` ou o sorteio em `regras.js` muda os tabuleiros. Todos os celulares precisam abrir a mesma versão.
+
+## Publicação
+
+Pelo GitHub Pages, a partir da branch `gh-pages`, no endereço https://apps-fgf.github.io/galera/. Mudanças entram na `main` e depois vão para a `gh-pages`.
 
 ## Incluir um jogo
 
