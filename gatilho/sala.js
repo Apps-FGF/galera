@@ -1,8 +1,10 @@
-// Sincronização da sala. Cada mudança manda a partida inteira, e o serviço guarda a última para quem chegar depois.
+// Sincronização da sala. Cada mudança manda a partida inteira. Quem chega depois recebe a última guardada no serviço
+// ou pede (OLA) a quem já está na sala, porque nem todo serviço público guarda.
 // Vale sempre a versão mais nova (v). Os serviços são públicos: tudo que chega é conferido antes de usar,
 // e não se manda nenhum dado pessoal, só o código da sala, as jogadas e as dicas.
 const Sala = (() => {
   const VALIDADE = 12 * 3600e3; // sala parada há mais de 12 h é tratada como vazia
+  const OLA = 'ola';
   const eu = Math.random().toString(36).slice(2, 10);
 
   // Cliente MQTT 3.1.1 mínimo: conecta, assina um tópico e publica nele com QoS 0.
@@ -55,7 +57,7 @@ const Sala = (() => {
     }
     abre();
     return {
-      envia: s => { if (pronto) manda(pacote(0x31, [...texto(topico), ...enc.encode(s)])); }, // 0x31 = guardar a última
+      envia: (s, semGuardar) => { if (pronto) manda(pacote(semGuardar ? 0x30 : 0x31, [...texto(topico), ...enc.encode(s)])); },
       confere: () => { if (fim) return; if (!ws || Date.now() - vivo > 12000) { espera = 1000; cai(); clearTimeout(religa); abre(); } },
       fecha: () => { fim = true; cai(); clearTimeout(religa); },
     };
@@ -89,11 +91,13 @@ const Sala = (() => {
       c.liga = liga(url, CONFIG.topico + codigo, {
         pronto: sim => {
           c.desde = sim ? Date.now() : 0; c.visto = null;
+          if (sim) c.liga.envia(OLA, true);
           const agora = con.some(x => x.desde);
           if (agora !== ligado) { ligado = agora; aviso.conexao(ligado); }
         },
         chegou: txt => {
           if (fechada) return;
+          if (txt === OLA) { if (atual && Date.now() - c.desde > 1500) c.visto = null; return; } // a cura abaixo responde
           let e = null;
           try { e = limpa(JSON.parse(txt), codigo); } catch (x) { /* mensagem inválida */ }
           if (!e) return;

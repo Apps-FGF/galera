@@ -1,5 +1,6 @@
 // Confere se cada serviço público de sincronização está no ar: node testes/servicos.js
-// Um aparelho cria uma sala, outro recebe ao vivo, e um terceiro entra depois e recebe a última partida guardada.
+// Um aparelho cria uma sala, outro recebe ao vivo, um terceiro entra depois,
+// e um quarto entra quando todos já saíram.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ler = f => fs.readFileSync(path.join(__dirname, '..', 'gatilho', f), 'utf8');
 const servidores = vm.runInNewContext(ler('config.js') + ';CONFIG.servidores', {});
@@ -18,11 +19,13 @@ async function testa(url) {
   if (conecta < 0) return `${url}: não conectou`;
   um.sala.publica({ fase: 'jogo', jogadas: [{ t: 'dica', texto: 'Ação', n: 2 }] });
   const vivo = await ate(() => dois.estado && dois.estado.jogadas[0].texto === 'Ação', 8000);
-  um.sala.fecha(); dois.sala.fecha(); // ninguém na sala: só o serviço tem a partida
+  await pausa(2000);
+  const quatro = aparelho(url, 'TEST', topico), tarde = await ate(() => quatro.estado, 10000);
+  um.sala.fecha(); dois.sala.fecha(); quatro.sala.fecha(); // ninguém na sala: só o serviço tem a partida
   await pausa(1000);
   const tres = aparelho(url, 'TEST', topico), depois = await ate(() => tres.estado, 15000);
   tres.sala.fecha();
-  return `${url}: conectou em ${conecta} ms, ao vivo ${vivo < 0 ? 'FALHOU' : vivo + ' ms'}, guardada ${depois < 0 ? 'FALHOU' : 'ok'}`;
+  return `${url}: conectou em ${conecta} ms, ao vivo ${vivo < 0 ? 'FALHOU' : vivo + ' ms'}, quem chega depois ${tarde < 0 ? 'FALHOU' : tarde + ' ms'}, sala vazia guardada: ${depois < 0 ? 'não' : 'sim'}`;
 }
 Promise.all(servidores.map(testa)).then(r => {
   console.log(r.join('\n'));
