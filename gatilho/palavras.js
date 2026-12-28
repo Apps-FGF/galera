@@ -1,4 +1,5 @@
-// Palavras do Gatilho. Uma por espaço, até 9 letras, sem repetir.
+// Palavras do Gatilho. Uma por espaço, até 9 letras, sem repetir na mesma lista, e pelo menos 40 por lista.
+// Categoria nova: crie a lista aqui e acrescente uma linha em "categorias", no config.js.
 // Mudar a lista muda os tabuleiros: todos os aparelhos precisam abrir a mesma versão.
 const PALAVRAS = {
   // concretas, boas para jogar com crianças (também entram na lista completa)
@@ -25,4 +26,17 @@ passe pasta pata peça pedal pedra pescador piada piano pilha piloto pingo pintu
 prata prêmio prova pulso quadra quadro quarto rádio raio raiz ramo rede regra remédio reserva retrato revista rocha rosa roteiro rua saia sal
 salto samba sangue satélite saudade seca segredo selo selva sentença serra seta sinal sombra sorte teatro tecla tela tempo terno terra teste
 teto time tinta tiro título toque touro trança trilha tropa trunfo túnel turno vale vampiro vara veneno verão vila violão vírus volante volta voto`,
+  locais: `academia açougue aeroporto aldeia aquário bar banheiro boate cachoeira castelo caverna cemitério cidade cinema circo clube cozinha delegacia
+deserto escola estádio fábrica farmácia fazenda feira floresta garagem hospital hotel igreja ilha lago livraria mercado mirante montanha museu oficina
+padaria parque piscina porão porto praça praia presídio quartel quintal represa sala saloon shopping sítio sótão teatro templo trilha varanda vila vulcão zoológico`,
+  profissoes: `advogado alfaiate árbitro arquiteto astrônomo ator atleta babá bailarina banqueiro barbeiro biólogo bombeiro cantor capitão carteiro cientista
+contador dançarino dentista detetive diretor encanador escritor estilista faxineiro ferreiro fotógrafo garçom general geólogo gerente jogador juiz maestro
+mágico mecânico médico motorista músico padeiro palhaço pedreiro pescador piloto pintor poeta policial político porteiro prefeito professor psicólogo
+químico sapateiro soldado técnico vaqueiro vendedor`,
+  datas: `janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro segunda terça quarta quinta sexta sábado domingo
+manhã tarde noite madrugada meio-dia aurora ontem hoje amanhã dia semana quinzena mês bimestre semestre ano década século primavera verão outono inverno
+feriado férias véspera natal páscoa carnaval réveillon hora minuto`,
+  universo: `mercúrio vênus terra marte júpiter saturno urano netuno plutão ceres sol lua titã europa calisto ganimedes órion andrômeda pégaso fênix centauro
+cruzeiro áries touro gêmeos câncer leão virgem libra escorpião aquário peixes sirius vega antares rigel polaris estrela planeta galáxia nebulosa cometa
+asteroide meteoro satélite eclipse órbita cratera supernova pulsar quasar cosmos foguete`,
 };

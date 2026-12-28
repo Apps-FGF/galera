@@ -6,7 +6,15 @@ HTML, CSS e JS puros, sem build e sem conta. Cada jogo mora na própria pasta e 
 
 ## Gatilho (`gatilho/`)
 
-Duelo de palavras no velho oeste, com as regras do Codenames. Dois bandos, as Cascavéis e os Coiotes. Cada um tem um **Xerife**, e os outros são os **Pistoleiros**.
+Jogo de palavras no velho oeste, inspirado no Codenames. Dois bandos, as Cascavéis e os Coiotes. Cada um tem um **Xerife**, e os outros são os **Pistoleiros**. Quem acerta a dinamite perde na hora, em todos os modos.
+
+| Modo | Como é |
+| --- | --- |
+| Duelo | 25 palavras (9, 8, 7 de moradores e 1 dinamite). A dica de número X dá X tiros. Quem passa guarda os tiros que sobraram; quem erra perde a vez e todos os tiros |
+| Tiroteio | 5 palavras por rodada (2, 2 e 1 dinamite), 2 tiros por bando. Ganha quem chegar à meta (8). Os dois sempre completam a rodada, empate vai para mais uma, e quem começa alterna |
+| Texas | O Duelo, e depois que os dois bandos jogam as palavras fechadas trocam de lugar e de dono |
+
+Só a versão presencial existe. A remota (chat, avatares) aparece como "em breve".
 
 - **Assistir** (`gatilho/#tv`): TV ou celular. Mostra só o tabuleiro, ao vivo, sem o segredo e sem poder mexer.
 - **Xerife** (`gatilho/#xerife`): vê de quem é cada palavra, dá as dicas e marca as palavras.
@@ -23,8 +31,8 @@ Os serviços são públicos: quem souber o código pode entrar na sala. Só pass
 
 | Arquivo | O que tem |
 | --- | --- |
-| `config.js` | Nomes dos bandos, tempos e serviços de sincronização |
-| `palavras.js` | Lista de palavras (fáceis e as demais) |
+| `config.js` | Nomes dos bandos e dos modos, meta do Tiroteio, categorias, tempos e serviços de sincronização |
+| `palavras.js` | Palavras por categoria. Para criar outra: uma lista aqui e uma linha em `categorias`, no `config.js` |
 | `regras.js` | Sorteio e regras, sem nada de tela |
 | `sala.js` | Sincronização |
 | `app.js`, `estilo.css`, `cena.svg` | Telas, visual e a cena do duelo |

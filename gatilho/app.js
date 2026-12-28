@@ -1,5 +1,6 @@
 // Telas do Gatilho. O endereço diz onde a pessoa está:
-//   #  início · #tv  abre uma sala nova para assistir · #tv-CODE  assiste · #xerife  digita o código · #xerife-CODE  comanda
+//   #  início · #presencial  modos · #duelo, #tiroteio, #texas  papel · #entrar  digita um código
+//   #tv e #xerife  abrem uma sala nova · #tv-CODE  assiste · #xerife-CODE  comanda
 // Escrito sem recursos novos do JavaScript (?. ?? replaceChildren), para abrir no navegador de TVs antigas.
 {
 const $ = id => document.getElementById(id);
@@ -9,7 +10,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 let sala = null, est = null, papel = '', codigo = '', conectado = false, vazia = false, nova = false;
 let sel = null, chaveVisivel = true, abertasAntes = null, trava = null, foco = '';
-const escolha = { pacote: 'classico', tempo: 0 };
+const escolha = { modo: 'duelo', categorias: ['variadas'], meta: CONFIG.metaPadrao, tempo: 0 };
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const troca = (pai, filhos) => { pai.textContent = ''; for (const f of filhos) pai.appendChild(f); };
@@ -19,19 +20,24 @@ const botaoIcone = (id, rotulo, fn) => { const b = botao(null, 'ic botao', fn); 
 const guarda = () => { try { localStorage.setItem(GUARDA, JSON.stringify(est)); } catch (e) { /* sem armazenamento */ } };
 const guardado = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch (e) { return null; } };
 const base = () => location.href.split('#')[0];
-const tabuleiro = () => Regras.tabuleiro(est.semente, est.rodada, est.pacote);
+const modo = id => CONFIG.modos.filter(m => m.id === id)[0];
+const nTiros = n => n === 1 ? '1 tiro' : `${n} tiros`;
 const aleatorio = () => Math.random().toString(36).slice(2, 10) || 'a';
 
 /* ===== endereço e sala ===== */
 function rota() {
   const h = location.hash.slice(1);
   let m;
-  if (h === 'tv') return location.replace('#tv-' + novoCodigo());
-  if (h === 'xerife-nova') return location.replace('#xerife-' + novoCodigo());
+  if (h === 'tv' || h === 'xerife') return location.replace(`#${h}-${novoCodigo()}`);
   if ((m = /^(tv|xerife)-([a-z]{4})$/i.exec(h)) && Regras.valido(m[2].toUpperCase())) return entra(m[1].toLowerCase(), m[2].toUpperCase());
   sai();
-  mostra(h === 'xerife' ? 't-codigo' : 't-inicio');
-  if (h !== 'xerife' && innerWidth > 900) $('ir-tv').focus(); // controle remoto
+  if (modo(h)) {
+    escolha.modo = h;
+    $('pp-nome').textContent = modo(h).nome; $('pp-texto').textContent = modo(h).texto;
+    mostra('t-papel');
+  } else mostra(h === 'presencial' ? 't-modos' : h === 'entrar' ? 't-codigo' : 't-inicio');
+  const f = innerWidth > 900 && document.querySelector('.tela:not([hidden]) [data-foco]');
+  if (f) f.focus(); // controle remoto
 }
 function novoCodigo() { const c = Regras.novoCodigo(); nova = c; return c; }
 function sai() {
@@ -51,7 +57,7 @@ function entra(p, c) {
     vazia: () => { vazia = true; desenha(); },
   });
   setTimeout(() => { if (Date.now() - desde > 5000) rede(); }, 6000);
-  if (nova === c) publica({ fase: 'espera' });
+  if (nova === c) publica({ fase: 'espera', modo: escolha.modo });
   nova = false;
   desenha();
 }
@@ -84,8 +90,7 @@ function desenha() {
     $('a-tit').textContent = vazia ? `Não achei a sala ${codigo}` : `Procurando a sala ${codigo}`;
     $('a-txt').textContent = vazia ? 'Confira as 4 letras com quem abriu a sala.' : conectado ? 'Só um instante.' : 'Conectando. Se demorar, veja se este aparelho está com internet.';
     $('a-ir').hidden = !vazia;
-    $('a-ir').href = papel === 'xerife' ? '#xerife' : '#';
-    $('a-ir').textContent = papel === 'xerife' ? 'Digitar de novo' : 'Voltar ao início';
+    $('a-ir').href = '#entrar'; $('a-ir').textContent = 'Digitar de novo';
     return mostra('t-aviso');
   }
   if (est.fase === 'jogo') { mostra('t-jogo'); return desenhaJogo(); }
@@ -99,35 +104,54 @@ function desenha() {
       if (r) r.setAttribute('fill', '#f3d9a4');
       if (d) d.setAttribute('fill', '#2b120c');
     }
-    $('e-txt').textContent = 'Cada Xerife aponta a câmera do celular para o quadrado, ou digita este código. O duelo aparece aqui quando um deles começar.';
+    $('e-txt').textContent = 'Cada Xerife aponta a câmera do celular para o quadrado, ou digita este código. O tabuleiro aparece aqui quando um deles começar.';
+    $('e-modo').textContent = `${modo(est.modo).nome}, código da sala`;
     return mostra('t-espera');
   }
   $('p-cod').textContent = codigo;
-  segmento('pacotes', [['classico', 'Todas'], ['facil', 'Fáceis']], 'pacote');
-  segmento('tempos', CONFIG.tempos.map(t => [t, t ? t + ' min' : 'Livre']), 'tempo');
+  if (preparada !== est.v) { preparada = est.v; escolha.modo = est.modo; }
+  opcoes();
   mostra('t-preparo');
 }
-function segmento(id, opcoes, campo) {
-  troca($(id), opcoes.map(o => {
-    const b = botao(o[1], '', () => { escolha[campo] = o[0]; segmento(id, opcoes, campo); });
+let preparada = 0; // para o modo escolhido na TV já vir marcado
+function opcoes() {
+  const seg = (id, campo, lista) => troca($(id), lista.map(o => {
+    const b = botao(o[1], '', () => { escolha[campo] = o[0]; opcoes(); });
     b.setAttribute('aria-pressed', escolha[campo] === o[0]);
     return b;
   }));
+  seg('s-modo', 'modo', CONFIG.modos.map(m => [m.id, m.nome]));
+  seg('s-meta', 'meta', CONFIG.metas.map(n => [n, n]));
+  seg('s-tempo', 'tempo', CONFIG.tempos.map(t => [t, t ? t + ' min' : 'Livre']));
+  $('fs-meta').hidden = escolha.modo !== 'tiroteio';
+  troca($('s-cat'), CONFIG.categorias.map(c => {
+    const tem = escolha.categorias.includes(c.id);
+    const b = botao(c.nome, '', () => {
+      const outras = escolha.categorias.filter(x => x !== c.id);
+      if (!tem) outras.push(c.id);
+      if (outras.length) escolha.categorias = outras; // sempre fica pelo menos uma
+      opcoes();
+    });
+    b.setAttribute('aria-pressed', tem);
+    return b;
+  }));
 }
-$('comecar').onclick = () => publica({ fase: 'jogo', pacote: escolha.pacote, tempo: escolha.tempo, semente: aleatorio(), rodada: 1, jogadas: [], vitorias: { a: 0, b: 0 }, inicio: Date.now() });
-for (const f of document.querySelectorAll('.f-codigo')) f.onsubmit = ev => {
+$('comecar').onclick = () => publica({ fase: 'jogo', modo: escolha.modo, categorias: escolha.categorias.slice(), meta: escolha.meta, tempo: escolha.tempo, semente: aleatorio(), rodada: 1, jogadas: [], vitorias: { a: 0, b: 0 }, inicio: Date.now() });
+let papelDoCodigo = 'xerife';
+for (const b of document.querySelectorAll('[data-papel]')) b.onclick = () => { papelDoCodigo = b.dataset.papel; };
+$('f-codigo').onsubmit = ev => {
   ev.preventDefault();
-  const i = f.querySelector('input'), c = Regras.arruma(i.value), ok = Regras.valido(c);
-  f.querySelector('.erro').textContent = ok ? '' : 'Esse código não existe. Confira as 4 letras.';
-  if (ok) { i.value = ''; i.blur(); location.hash = `${f.dataset.papel}-${c}`; }
+  const i = $('cod'), c = Regras.arruma(i.value), ok = Regras.valido(c);
+  $('cod-erro').textContent = ok ? '' : 'Esse código não existe. Confira as 4 letras.';
+  if (ok) { i.value = ''; i.blur(); location.hash = `${papelDoCodigo}-${c}`; }
+  papelDoCodigo = 'xerife';
 };
 
 /* ===== jogo ===== */
 function joga(j) {
-  const antes = Regras.situacao(tabuleiro(), est.jogadas).trocas, jogadas = est.jogadas.concat(j);
-  const mudou = j.t === 'dica' || Regras.situacao(tabuleiro(), jogadas).trocas !== antes;
+  const antes = Regras.partida(est, est.jogadas), jogadas = est.jogadas.concat(j), depois = Regras.partida(est, jogadas);
   sel = null;
-  publica(mudou ? { jogadas, inicio: Date.now() } : { jogadas });
+  publica(j.t !== 'abre' || depois.trocas !== antes.trocas ? { jogadas, inicio: Date.now() } : { jogadas });
 }
 function carta(palavra, cor, tag) {
   const b = el(tag, 'p' + (cor ? ' ' + cor : ''));
@@ -139,56 +163,72 @@ function carta(palavra, cor, tag) {
   return b;
 }
 function desenhaJogo() {
-  const xerife = papel === 'xerife', t = tabuleiro(), s = Regras.situacao(t, est.jogadas), fim = s.vencedor;
-  if (sel !== null && (fim || s.abertas.has(sel))) sel = null;
+  const xerife = papel === 'xerife', s = Regras.partida(est, est.jogadas), fim = s.vencedor, tiroteio = est.modo === 'tiroteio';
+  const revela = fim || s.fimVolta, livre = xerife && !revela;
+  if (sel !== null && (!livre || !s.dica || s.cartas[sel].aberta)) sel = null;
   $('t-jogo').className = 'tela ' + papel;
-  $('j-cod').textContent = codigo; $('j-rod').textContent = `Rodada ${est.rodada}`;
+  $('j-cod').textContent = codigo;
+  $('j-rod').textContent = `${modo(est.modo).nome}, ${est.modo === 'duelo' ? 'partida ' + est.rodada : 'rodada ' + s.volta}`;
   $('j-conv').style.visibility = xerife ? '' : 'hidden';
   troca($('placar'), ['a', 'b'].map(e => {
-    const v = est.vitorias[e] + (fim === e ? 1 : 0);
-    const d = el('div', `eq ${e}` + ((fim || s.vez) === e ? ' vezdela' : '')), n = el('span', '', E[e].nome);
-    n.appendChild(el('small', '', v === 1 ? '1 vitória' : `${v} vitórias`));
-    d.appendChild(el('strong', '', s.faltam[e])); d.appendChild(n); d.appendChild(icone('i-' + e));
+    const v = est.vitorias[e] + (fim === e ? 1 : 0), n = el('span', '', E[e].nome);
+    const d = el('div', `eq ${e}` + ((fim || (s.fimVolta ? '' : s.vez)) === e ? ' vezdela' : ''));
+    n.appendChild(el('small', '', tiroteio ? `de ${est.meta} acertos` : s.faltam[e] === 1 ? 'falta' : 'faltam'));
+    if (v) n.appendChild(el('small', '', v === 1 ? '1 vitória' : `${v} vitórias`));
+    if (s.banco[e] && !fim && !(s.dica && s.vez === e)) n.appendChild(el('small', '', `guardou ${nTiros(s.banco[e])}`));
+    d.appendChild(el('strong', '', tiroteio ? s.pontos[e] : s.faltam[e])); d.appendChild(n); d.appendChild(icone('i-' + e));
     return d;
   }));
   const vez = [];
-  if (fim) { vez.push(el('b', '', `${E[fim].as} venceram`)); vez.push(el('span', '', s.motivo === 'dinamite' ? 'O outro bando acertou a dinamite.' : 'Acharam todas as palavras.')); }
+  if (fim) { vez.push(el('b', '', `${E[fim].as} venceram`)); vez.push(el('span', '', { dinamite: 'O outro bando acertou a dinamite.', palavras: 'Acharam todas as palavras.', meta: `Chegaram à meta: ${s.pontos[fim]} a ${s.pontos[fim === 'a' ? 'b' : 'a']}.` }[s.motivo])); }
+  else if (s.fimVolta) { vez.push(el('b', '', 'Fim da rodada')); vez.push(el('span', '', Math.max(s.pontos.a, s.pontos.b) >= est.meta ? 'Empate na meta: mais uma rodada.' : 'Um Xerife traz as próximas palavras.')); }
   else {
     if (s.dica) {
-      vez.push(el('b', '', [s.dica.texto, s.dica.n || 'livre'].filter(Boolean).join(', ')));
-      if (s.dica.n) { const r = s.dica.n + 1 - s.palpites; vez.push(el('span', '', r === 1 ? 'Resta 1 tiro' : `Restam ${r} tiros`)); }
+      vez.push(el('b', '', s.dica.texto ? `${s.dica.texto}, ${s.dica.n}` : s.dica.n));
+      const t = el('span', '', nTiros(s.tiros) + ' '), balas = el('span', 'balas');
+      for (let i = 0; i < Math.min(s.tiros, 8); i++) balas.appendChild(icone('i-bala'));
+      t.appendChild(balas); vez.push(t);
     } else vez.push(el('span', '', `Vez ${E[s.vez].da}. ${xerife ? 'Dê a dica.' : 'O Xerife vai dar a dica.'}`));
     if (est.tempo) { const c = el('time'); c.id = 'cron'; vez.push(c); }
   }
   troca($('vez'), vez);
-  const novas = abertasAntes && abertasAntes.chave === est.semente + est.rodada ? [...s.abertas].filter(i => !abertasAntes.set.has(i)) : [];
-  abertasAntes = { chave: est.semente + est.rodada, set: s.abertas };
+  const chave = `${est.semente}/${est.rodada}/${tiroteio ? s.volta : ''}`, abertas = s.ordem.filter(i => s.cartas[i].aberta);
+  const novas = abertasAntes && abertasAntes.chave === chave ? abertas.filter(i => !abertasAntes.lista.includes(i)) : [];
+  const mexeu = abertasAntes && abertasAntes.chave === chave && abertasAntes.ordem !== s.ordem.join();
+  abertasAntes = { chave, lista: abertas, ordem: s.ordem.join() };
   const verChave = xerife && chaveVisivel;
-  troca($('grade'), t.palavras.map((p, i) => {
-    const aberta = s.abertas.has(i), marca = xerife && !aberta && !fim;
-    const b = carta(p, aberta || fim || verChave ? t.chave[i] : '', marca ? 'button' : 'div');
-    if (fim ? !aberta : false) b.classList.add('fora');
-    if (aberta && verChave && !fim) b.classList.add('saiu');
-    if (novas.indexOf(i) >= 0) b.classList.add('nova');
+  $('grade').className = 'grade' + (tiroteio ? ' cinco' : '');
+  troca($('grade'), s.ordem.map((i, lugar) => {
+    const c = s.cartas[i], marca = livre && s.dica && !c.aberta;
+    const b = carta(c.palavra, c.aberta || revela || verChave ? c.dono : '', marca ? 'button' : 'div');
+    if (revela && !c.aberta) b.classList.add('fora');
+    if (c.aberta && verChave && !revela) b.classList.add('saiu');
+    if (novas.includes(i)) b.classList.add('nova');
+    else if (mexeu && !c.aberta) b.classList.add('mexeu');
     if (sel === i) b.classList.add('sel');
-    if (marca) { b.setAttribute('aria-pressed', sel === i); b.onclick = () => { sel = sel === i ? null : i; desenhaJogo(); $('grade').children[i].focus(); }; }
+    if (marca) { b.setAttribute('aria-pressed', sel === i); b.onclick = () => { sel = sel === i ? null : i; desenhaJogo(); $('grade').children[lugar].focus(); }; }
     return b;
   }));
-  if (xerife) desenhaAcoes(t, s, fim);
+  if (xerife) desenhaAcoes(s, fim, tiroteio);
   ajusta(); tique();
 }
-function desenhaAcoes(t, s, fim) {
+function desenhaAcoes(s, fim, tiroteio) {
   const desfaz = botaoIcone('i-desfazer', 'Desfazer a última jogada', () => { sel = null; publica({ jogadas: est.jogadas.slice(0, -1), inicio: Date.now() }); });
   desfaz.disabled = !est.jogadas.length;
+  const olho = botaoIcone('i-chave', chaveVisivel ? 'Esconder o segredo' : 'Mostrar o segredo', () => { chaveVisivel = !chaveVisivel; desenhaJogo(); });
+  const dica = () => { $('dica').value = s.dica ? s.dica.texto : ''; $('dn').hidden = tiroteio; $('dt').hidden = !tiroteio; $('d-dica').showModal(); };
   let a;
-  if (fim) a = [desfaz, botao('Próxima rodada', 'cheio', () => {
+  if (fim) a = [desfaz, botao('Próxima partida', 'cheio', () => {
     const v = { a: est.vitorias.a, b: est.vitorias.b }; v[fim]++;
     publica({ rodada: est.rodada + 1, jogadas: [], vitorias: v, inicio: Date.now() });
   })];
-  else if (sel !== null) a = [botao('Cancelar', 'botao', () => { sel = null; desenhaJogo(); }), botao(`Marcar “${t.palavras[sel]}”`, 'cheio', () => joga({ t: 'abre', i: sel }))];
-  else a = [desfaz, botaoIcone('i-chave', chaveVisivel ? 'Esconder o segredo' : 'Mostrar o segredo', () => { chaveVisivel = !chaveVisivel; desenhaJogo(); }),
-    botao(s.dica ? 'Trocar dica' : 'Dar a dica', s.dica ? 'botao' : 'cheio', () => { $('dica').value = ''; $('d-dica').showModal(); }),
-    botao('Passar a vez', 'botao', () => joga({ t: 'passa' }))];
+  else if (s.fimVolta) a = [desfaz, botao('Próximas palavras', 'cheio', () => joga({ t: 'leva' }))];
+  else if (sel !== null) a = [botao('Cancelar', 'botao', () => { sel = null; desenhaJogo(); }), botao(`Marcar “${s.cartas[sel].palavra}”`, 'cheio', () => joga({ t: 'abre', i: sel }))];
+  else {
+    a = [desfaz, olho];
+    if (!s.usados) a.push(botao(s.dica ? 'Trocar dica' : 'Dar a dica', s.dica ? 'botao' : 'cheio', dica));
+    a.push(botao(s.dica && !tiroteio && s.tiros ? `Passar e guardar ${s.tiros}` : 'Passar a vez', 'botao', () => joga({ t: 'passa' })));
+  }
   troca($('acoes'), a);
 }
 function ajusta() { // tamanho da letra pela carta e pelo tamanho da palavra
@@ -196,7 +236,7 @@ function ajusta() { // tamanho da letra pela carta e pelo tamanho da palavra
   const w = g.firstChild.clientWidth, h = g.firstChild.clientHeight;
   for (const c of g.children) {
     const s = c.lastChild, n = Math.max(5, s.textContent.length);
-    s.style.fontSize = Math.max(9, Math.min(w * 1.58 / n, w * .25, h * .42, 72)).toFixed(1) + 'px';
+    s.style.fontSize = Math.max(9, Math.min(w * 1.58 / n, w * .25, h * .42, w > h * 3 ? w * .11 : 72)).toFixed(1) + 'px';
   }
 }
 addEventListener('resize', ajusta);
@@ -210,10 +250,14 @@ function tique() {
 }
 setInterval(tique, 500);
 
-troca($('nums'), [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => botao(n || 'Livre', '', () => {
+troca($('nums'), [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => botao(n, '', () => {
   $('d-dica').close(); joga({ t: 'dica', texto: $('dica').value.trim(), n });
 })));
-$('f-dica').onsubmit = ev => { ev.preventDefault(); $('dica').blur(); }; // falta escolher o número
+$('f-dica').onsubmit = ev => {
+  ev.preventDefault();
+  if ($('dt').hidden) return $('dica').blur(); // no duelo falta escolher o número
+  $('d-dica').close(); joga({ t: 'dica', texto: $('dica').value.trim(), n: 2 });
+};
 
 /* ===== convite e janelas ===== */
 function convida() {
@@ -224,7 +268,7 @@ function convida() {
   $('d-convite').showModal();
 }
 async function manda(p) {
-  const url = `${base()}#${p}-${codigo}`, text = p === 'tv' ? 'Assista ao duelo no Gatilho' : 'Entre como Xerife no Gatilho';
+  const url = `${base()}#${p}-${codigo}`, text = p === 'tv' ? 'Assista à partida no Gatilho' : 'Entre como Xerife no Gatilho';
   try {
     if (navigator.share) return await navigator.share({ title: 'Gatilho', text, url });
     await navigator.clipboard.writeText(url);
@@ -239,6 +283,12 @@ document.addEventListener('click', ev => {
   if (b.dataset.link) manda(b.dataset.link);
   if ('fecha' in b.dataset) b.closest('dialog').close();
 });
+for (const m of CONFIG.modos) {
+  const a = el('a', 'placa'), t = el('span');
+  a.href = '#' + m.id; t.appendChild(el('b', '', m.nome)); t.appendChild(document.createTextNode(m.texto)); a.appendChild(t);
+  if (!$('modos').firstChild) a.setAttribute('data-foco', '');
+  $('modos').appendChild(a);
+}
 addEventListener('hashchange', rota);
 rota();
 }
