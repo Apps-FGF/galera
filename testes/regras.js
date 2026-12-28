@@ -10,6 +10,7 @@ for (const n of C.niveis) {
   A(l.length >= 100, n.id); A.equal(l.filter(w => w.length > 9).length, 0, n.id + ' tem palavra longa: ' + l.filter(w => w.length > 9));
   console.log(n.nome, l.length);
 }
+const donos = { a: 0, b: 0, x: 0, n: 0 };
 for (let k = 0; k < 400; k++) {
   const semente = 's' + k, P = { modo: 'duelo', semente, rodada: 1 + k % 30, nivel: k % 3 ? 'dificil' : 'facil', meta: 6 };
   const J = (...j) => R.partida(P, j), z = J(), v = z.vez, o = rival(v), m = de(z, v);
@@ -47,14 +48,21 @@ for (let k = 0; k < 400; k++) {
   const e = s.vez, quase = j.concat(dica(2), ...de(s, e).map(abre)), z4 = q(quase); A.equal(z4.pontos[e], 8); A.equal(z4.vencedor, null, 'o outro bando completa a rodada');
   A.equal(q(quase.concat(passa)).vencedor, e); A.equal(q(quase.concat(passa)).motivo, 'meta');
   A.equal(q(quase.concat(dica(2), abre(de(z4, 'x')[0]))).vencedor, e);
-  // erro em morador gasta a palavra, passa a vez e não dá ponto
-  const er = q(j.concat(dica(2), abre(de(s, 'n')[0]))); A.equal(er.vez, rival(e)); A.equal(er.pontos.a + er.pontos.b, 12);
-  // meta alta: em 6 rodadas sobra 1 palavra; empate abre outro tabuleiro, diferença decide
-  const alta = Object.assign({}, Q, { meta: 99 }); let f = [], g6 = R.partida(alta, f);
-  for (let volta = 1; volta <= 6; volta++) { for (let x = 0; x < 2; x++) { f.push(dica(2), ...de(g6, g6.vez).map(abre)); g6 = R.partida(alta, f); } if (volta < 6) { A(!g6.acabou); f.push(leva); g6 = R.partida(alta, f); } }
-  A(g6.acabou && !g6.vencedor); const novo = R.partida(alta, f.concat(leva)); A.equal(novo.mesa, 2); A.equal(novo.pontos.a, 12); A.equal(novo.cartas.filter(c => mesa.split(',').includes(c.palavra)).length, 0);
-  const menos = R.partida(alta, f.slice(0, -1).concat(passa)); A.equal(menos.acabou, true); A.equal(menos.motivo, 'acabou'); A.equal(menos.vencedor, rival(R.partida(alta, f.slice(0, -1)).vez));
+  // erro em morador passa a vez, não dá ponto, e a palavra volta na rodada seguinte
+  const mo = de(s, 'n')[0], er = j.concat(dica(2), abre(mo)); A.equal(q(er).vez, rival(e)); A.equal(q(er).pontos.a + q(er).pontos.b, 12);
+  A(q(er.concat(passa)).cartas[mo].aberta); const volta5 = q(er.concat(passa, leva)); A(!volta5.cartas[mo].aberta); A.equal(volta5.cartas.filter(c => c.aberta).length, 12);
+  // as não acertadas podem cair de novo, para qualquer dono; as acertadas nunca
+  j = []; s = q(j); const certa = de(s, s.vez)[0], sobra = de(s, s.vez)[1]; j.push(dica(2), abre(certa), passa, passa, leva);
+  for (let k = 0; k < 10; k++) { s = q(j); A(s.cartas[certa].aberta); A.equal(s.cartas[certa].dono, primeiro); A.equal(['a', 'b', 'x'].reduce((t, d) => t + de(s, d).length, 0), 5); donos[s.cartas[sobra].dono]++; j.push(passa, passa, leva); }
+  // empates acima da meta: até 10 a 10 cabe no mesmo tabuleiro; depois de 12 a 12, abre outro
+  const alta = Object.assign({}, Q, { meta: 99 }); let f = [], ga = R.partida(alta, f);
+  for (let volta = 1; volta <= 6; volta++) { A.equal(ga.mesa, 1); for (let x = 0; x < 2; x++) { f.push(dica(2), ...de(ga, ga.vez).map(abre)); ga = R.partida(alta, f); } f.push(leva); ga = R.partida(alta, f); }
+  A.equal(ga.mesa, 2); A.equal(ga.pontos.a, 12); A.equal(ga.cartas.filter(c => mesa.split(',').includes(c.palavra)).length, 0);
 }
+// a palavra que sobrou cai em cada dono na proporção do sorteio: 2, 2 e 1 em 24
+const tot = donos.a + donos.b + donos.x + donos.n;
+for (const d of ['a', 'b', 'x']) A(Math.abs(donos[d] / tot - (d === 'x' ? 1 : 2) / 24) < .02, `${d} ${donos[d]}/${tot}`);
+console.log('volta ao sorteio', donos);
 const u = new Set(); for (let r = 1; r <= 8; r++) R.partida({ modo: 'duelo', semente: 'u', rodada: r, nivel: 'dificil' }, []).cartas.forEach(c => u.add(c.palavra));
 A.equal(u.size, 200, 'palavras não repetem entre partidas');
 let a = 0; const pos = Array(25).fill(0);

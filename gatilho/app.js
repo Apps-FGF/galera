@@ -170,8 +170,8 @@ function desenhaJogo() {
     return d;
   }));
   const vez = [], placar = `${Math.max(s.pontos.a, s.pontos.b)} a ${Math.min(s.pontos.a, s.pontos.b)}`;
-  if (fim) { vez.push(el('b', '', `${E[fim].as} venceram`)); vez.push(el('span', '', { dinamite: 'O outro bando acertou a dinamite.', palavras: 'Acharam todas as palavras.', meta: `Chegaram à meta: ${placar}.`, acabou: `As palavras acabaram: ${placar}.` }[s.motivo])); }
-  else if (s.fimVolta) { vez.push(el('b', '', 'Fim da rodada')); vez.push(el('span', '', s.acabou ? 'Empate e as palavras acabaram: a próxima abre um tabuleiro novo.' : Math.max(s.pontos.a, s.pontos.b) >= est.meta ? 'Empate na meta: mais uma rodada.' : 'As palavras de cada bando vão mudar.')); }
+  if (fim) { vez.push(el('b', '', `${E[fim].as} venceram`)); vez.push(el('span', '', { dinamite: 'O outro bando acertou a dinamite.', palavras: 'Acharam todas as palavras.', meta: `Chegaram à meta: ${placar}.` }[s.motivo])); }
+  else if (s.fimVolta) { vez.push(el('b', '', 'Fim da rodada')); vez.push(el('span', '', Math.max(s.pontos.a, s.pontos.b) >= est.meta ? 'Empate na meta: mais uma rodada.' : 'As palavras de cada bando vão mudar.')); }
   else {
     if (s.dica) {
       vez.push(el('b', '', s.dica.texto ? `${s.dica.texto}, ${s.dica.n}` : s.dica.n));

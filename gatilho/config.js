@@ -17,5 +17,5 @@ const CONFIG = {
   // Serviços públicos e gratuitos que levam as jogadas de um aparelho para o outro (MQTT).
   // O jogo usa todos ao mesmo tempo: se um cair, o outro segura a partida.
   servidores: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'],
-  topico: 'glab-galera/gatilho/3/',
+  topico: 'glab-galera/gatilho/4/',
 };

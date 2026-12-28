@@ -11,7 +11,7 @@ Jogo de palavras no velho oeste, inspirado no Codenames. Dois bandos, as Cascav�
 | Modo | Como é |
 | --- | --- |
 | Duelo | 25 palavras (9, 8, 7 de moradores e 1 dinamite). A dica de número X dá X tiros. Quem passa guarda os tiros que sobraram; quem erra perde a vez e todos os tiros |
-| Tiroteio | O tabuleiro de 25 não muda. A cada rodada, 5 das palavras ainda fechadas são sorteadas em segredo (2, 2 e 1 dinamite), com 2 tiros por bando. Ganha quem chegar à meta (8). Os dois sempre completam a rodada, empate vai para mais uma, e quem começa alterna. Com menos de 5 fechadas, ganha quem tem mais acertos; empate abre outro tabuleiro |
+| Tiroteio | O tabuleiro de 25 não muda. A cada rodada, 5 palavras são sorteadas em segredo (2, 2 e 1 dinamite); só as acertadas saem do sorteio, as outras podem voltar com qualquer dono, com 2 tiros por bando. Ganha quem chegar à meta (8). Os dois sempre completam a rodada, empate vai para mais uma, e quem começa alterna. |
 | Texas | O Duelo, e depois que os dois bandos jogam as palavras fechadas trocam de lugar e de dono |
 
 Só a versão presencial existe. A remota (chat, avatares) aparece como "em breve".

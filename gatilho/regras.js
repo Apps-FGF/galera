@@ -50,9 +50,10 @@ const Regras = (() => {
   // Modos:
   //   duelo     25 palavras. A dica de número X dá X tiros. Quem passa guarda os tiros que sobraram; quem erra perde todos.
   //   texas     igual ao duelo, e as palavras fechadas trocam de lugar e de dono depois que os dois bandos jogam.
-  //   tiroteio  tabuleiro fixo de 25. Cada rodada sorteia 5 das fechadas: 2 de cada bando e 1 dinamite; o resto é de moradores.
+  //   tiroteio  tabuleiro fixo de 25. Cada rodada sorteia 5 palavras: 2 de cada bando e 1 dinamite; o resto é de moradores.
+  //             Só as acertadas (de um dos bandos) saem do sorteio: as outras, até a de morador que levou tiro, podem voltar com qualquer dono.
   //             2 tiros por bando. Ganha quem chegar à meta; os dois sempre completam a rodada, empate vai para mais uma,
-  //             e quem começa alterna. Com menos de 5 fechadas, ganha quem tem mais acertos; empate abre outro tabuleiro.
+  //             e quem começa alterna. Só empates seguidos muito acima da meta deixam menos de 5 palavras; aí abre outro tabuleiro.
   // Em todos, quem acerta a dinamite perde na hora, e palavra do outro bando conta para ele.
   //
   // p: {modo, semente, rodada, nivel, meta}. A partida é a lista de jogadas; desfazer é tirar a última.
@@ -60,7 +61,7 @@ const Regras = (() => {
   function partida(p, jogadas) {
     const tiroteio = p.modo === 'tiroteio', base = `${p.semente}#${p.rodada}`;
     const primeiro = sorteio(base)() < .5 ? 'a' : 'b';
-    const s = { vez: primeiro, volta: 1, mesa: 0, cartas: [], ordem: [], dica: null, tiros: 0, usados: 0, banco: { a: 0, b: 0 }, pontos: { a: 0, b: 0 }, faltam: { a: 0, b: 0 }, trocas: 0, fimVolta: false, acabou: false, vencedor: null, motivo: '' };
+    const s = { vez: primeiro, volta: 1, mesa: 0, cartas: [], ordem: [], dica: null, tiros: 0, usados: 0, banco: { a: 0, b: 0 }, pontos: { a: 0, b: 0 }, faltam: { a: 0, b: 0 }, trocas: 0, fimVolta: false, vencedor: null, motivo: '' };
     const vistas = [], fechadas = () => s.ordem.filter(i => !s.cartas[i].aberta);
     function mesa(donos) {
       const lista = palavras(p.semente, p.nivel, (p.rodada - 1) * 25 + s.mesa * 25, 25, vistas);
@@ -70,6 +71,8 @@ const Regras = (() => {
       s.ordem = lista.map((_, i) => i);
     }
     function sorteiaCinco() {
+      for (const c of s.cartas) if (c.dono === 'n') c.aberta = false;
+      if (fechadas().length < 5) mesa();
       const f = fechadas(), cinco = embaralha(f, sorteio(`${base}~${s.volta}`)).slice(0, 5);
       for (const i of f) s.cartas[i].dono = 'n';
       cinco.forEach((i, k) => { s.cartas[i].dono = 'aabbx'[k]; });
@@ -93,9 +96,7 @@ const Regras = (() => {
       if (s.trocas % 2) return;
       if (tiroteio) {
         s.fimVolta = true;
-        s.acabou = fechadas().length < 5;
-        const chegou = Math.max(s.pontos.a, s.pontos.b) >= p.meta;
-        if ((chegou || s.acabou) && s.pontos.a !== s.pontos.b) { s.vencedor = s.pontos.a > s.pontos.b ? 'a' : 'b'; s.motivo = chegou ? 'meta' : 'acabou'; }
+        if (Math.max(s.pontos.a, s.pontos.b) >= p.meta && s.pontos.a !== s.pontos.b) { s.vencedor = s.pontos.a > s.pontos.b ? 'a' : 'b'; s.motivo = 'meta'; }
       } else {
         s.volta++;
         if (p.modo === 'texas') embaralhaMesa();
@@ -104,7 +105,7 @@ const Regras = (() => {
     for (const j of jogadas) {
       if (s.vencedor) break;
       if (s.fimVolta) {
-        if (j.t === 'leva') { s.fimVolta = false; s.volta++; s.vez = s.volta % 2 ? primeiro : rival(primeiro); if (s.acabou) { s.acabou = false; mesa(); } sorteiaCinco(); }
+        if (j.t === 'leva') { s.fimVolta = false; s.volta++; s.vez = s.volta % 2 ? primeiro : rival(primeiro); sorteiaCinco(); }
         continue;
       }
       if (j.t === 'dica' && !s.usados) { // antes do primeiro tiro dá para corrigir a dica
