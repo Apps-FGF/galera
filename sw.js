@@ -1,6 +1,6 @@
 // Guarda os arquivos para o app abrir sem internet. Tenta sempre a versão nova primeiro.
 // Troque o nome do CACHE a cada versão, mantendo o começo: os outros apps dividem este mesmo endereço.
-const CACHE = 'glab-galera-v3';
+const CACHE = 'glab-galera-v4';
 const ARQUIVOS = ['./', 'index.html', 'styles.css', 'config.js', 'app.js', 'manifest.webmanifest', 'fonts/jost-400.ttf', 'fonts/jost-500.ttf', 'icons/icon.svg', 'icons/icon-180.png',
   'gatilho/', 'gatilho/estilo.css', 'gatilho/config.js', 'gatilho/palavras.js', 'gatilho/regras.js', 'gatilho/qrcode.js', 'gatilho/sala.js', 'gatilho/app.js', 'gatilho/cena.svg',
   'gatilho/fonts/rye.woff2', 'gatilho/fonts/zilla-400.woff2', 'gatilho/fonts/zilla-700.woff2'];

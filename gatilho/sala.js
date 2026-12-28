@@ -67,8 +67,7 @@ const Sala = (() => {
   function limpa(e, codigo) { // devolve só o que é esperado, ou null
     if (!e || typeof e !== 'object' || e.codigo !== codigo || !Number.isFinite(e.v) || typeof e.por !== 'string') return null;
     if (e.v < Date.now() - VALIDADE || e.v > Date.now() + VALIDADE) return null;
-    if (!['espera', 'jogo'].includes(e.fase) || !CONFIG.modos.some(m => m.id === e.modo) || !/^[a-z0-9]{1,16}$/.test(e.semente)) return null;
-    if (!Array.isArray(e.categorias) || !e.categorias.length || e.categorias.length > 20 || !e.categorias.every(c => CONFIG.categorias.some(k => k.id === c))) return null;
+    if (!['espera', 'jogo'].includes(e.fase) || !CONFIG.modos.some(m => m.id === e.modo) || !CONFIG.niveis.some(n => n.id === e.nivel) || !/^[a-z0-9]{1,16}$/.test(e.semente)) return null;
     if (!inteiro(e.meta, 1, 99) || !inteiro(e.tempo, 0, 60) || !inteiro(e.rodada, 1, 9999) || !Number.isFinite(e.inicio)) return null;
     if (!e.vitorias || !inteiro(e.vitorias.a, 0, 9999) || !inteiro(e.vitorias.b, 0, 9999) || !Array.isArray(e.jogadas) || e.jogadas.length > 400) return null;
     const jogadas = [];
@@ -79,10 +78,10 @@ const Sala = (() => {
       else if (j.t === 'dica' && typeof j.texto === 'string' && inteiro(j.n, 1, 9)) jogadas.push({ t: 'dica', texto: j.texto.slice(0, 24), n: j.n });
       else return null;
     }
-    return { codigo, v: e.v, por: e.por.slice(0, 12), fase: e.fase, modo: e.modo, categorias: e.categorias.slice(), meta: e.meta, semente: e.semente, tempo: e.tempo, rodada: e.rodada, inicio: e.inicio, vitorias: { a: e.vitorias.a, b: e.vitorias.b }, jogadas };
+    return { codigo, v: e.v, por: e.por.slice(0, 12), fase: e.fase, modo: e.modo, nivel: e.nivel, meta: e.meta, semente: e.semente, tempo: e.tempo, rodada: e.rodada, inicio: e.inicio, vitorias: { a: e.vitorias.a, b: e.vitorias.b }, jogadas };
   }
   const maisNovo = (a, b) => !b || a.v > b.v || (a.v === b.v && a.por > b.por);
-  const nova = codigo => ({ codigo, v: 0, por: eu, fase: 'espera', modo: 'duelo', categorias: ['variadas'], meta: CONFIG.metaPadrao, semente: 'x', tempo: 0, rodada: 1, inicio: 0, vitorias: { a: 0, b: 0 }, jogadas: [] });
+  const nova = codigo => ({ codigo, v: 0, por: eu, fase: 'espera', modo: 'duelo', nivel: 'dificil', meta: CONFIG.metaPadrao, semente: 'x', tempo: 0, rodada: 1, inicio: 0, vitorias: { a: 0, b: 0 }, jogadas: [] });
 
   // aviso.estado(e): chegou partida mais nova · aviso.conexao(bool) · aviso.vazia(): conectou e não há sala com esse código
   function entra(codigo, guardado, aviso) {

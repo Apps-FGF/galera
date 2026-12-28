@@ -11,7 +11,7 @@ Jogo de palavras no velho oeste, inspirado no Codenames. Dois bandos, as Cascav�
 | Modo | Como é |
 | --- | --- |
 | Duelo | 25 palavras (9, 8, 7 de moradores e 1 dinamite). A dica de número X dá X tiros. Quem passa guarda os tiros que sobraram; quem erra perde a vez e todos os tiros |
-| Tiroteio | 5 palavras por rodada (2, 2 e 1 dinamite), 2 tiros por bando. Ganha quem chegar à meta (8). Os dois sempre completam a rodada, empate vai para mais uma, e quem começa alterna |
+| Tiroteio | O tabuleiro de 25 não muda. A cada rodada, 5 das palavras ainda fechadas são sorteadas em segredo (2, 2 e 1 dinamite), com 2 tiros por bando. Ganha quem chegar à meta (8). Os dois sempre completam a rodada, empate vai para mais uma, e quem começa alterna. Com menos de 5 fechadas, ganha quem tem mais acertos; empate abre outro tabuleiro |
 | Texas | O Duelo, e depois que os dois bandos jogam as palavras fechadas trocam de lugar e de dono |
 
 Só a versão presencial existe. A remota (chat, avatares) aparece como "em breve".
@@ -31,8 +31,8 @@ Os serviços são públicos: quem souber o código pode entrar na sala. Só pass
 
 | Arquivo | O que tem |
 | --- | --- |
-| `config.js` | Nomes dos bandos e dos modos, meta do Tiroteio, categorias, tempos e serviços de sincronização |
-| `palavras.js` | Palavras por categoria. Para criar outra: uma lista aqui e uma linha em `categorias`, no `config.js` |
+| `config.js` | Nomes dos bandos e dos modos, meta do Tiroteio, tempos e serviços de sincronização |
+| `palavras.js` | Palavras por tema, separadas em fáceis e difíceis. O jogador escolhe só Fácil ou Difícil (o catálogo inteiro) |
 | `regras.js` | Sorteio e regras, sem nada de tela |
 | `sala.js` | Sincronização |
 | `app.js`, `estilo.css`, `cena.svg` | Telas, visual e a cena do duelo |

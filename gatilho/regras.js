@@ -5,10 +5,9 @@ const Regras = (() => {
   const CONS = 'BDFGLMNPRSTV', VOG = 'AEIOU';
   const EVITAR = new Set('PUTA PUTO PIRU PIPI TETA RABO BOBA BOBO TARA FODA FODE NUDE NUDA PEDO NEGA NEGO TOLA TOLO FEDE GAGA RAPE MIJO NAZI'.split(' '));
   const limpa = s => [...new Set(s.trim().split(/\s+/))];
-  const LISTAS = {};
-  for (const c of Object.keys(PALAVRAS)) LISTAS[c] = limpa(PALAVRAS[c]);
-  LISTAS.variadas = [...new Set(LISTAS.facil.concat(LISTAS.resto))];
-  delete LISTAS.resto;
+  const junta = nivel => [].concat(...Object.keys(PALAVRAS).map(t => limpa(PALAVRAS[t][nivel])));
+  const LISTAS = { facil: [...new Set(junta('facil'))] };
+  LISTAS.dificil = [...new Set(LISTAS.facil.concat(junta('dificil')))];
 
   function sorteio(texto) { // gerador com semente (FNV-1a + mulberry32)
     let h = 2166136261;
@@ -35,55 +34,58 @@ const Regras = (() => {
   }
   const rival = e => e === 'a' ? 'b' : 'a';
 
-  // Tira n palavras diferentes a partir da posição p. Com várias categorias, cada uma entra com a mesma parte,
-  // e as palavras de uma categoria só voltam depois que ela acaba.
+  // Tira n palavras diferentes a partir da posição p da lista embaralhada. Elas só voltam depois que a lista acaba.
   // "vistas" são as que já saíram na partida e não podem voltar enquanto houver outras.
-  function palavras(semente, categorias, p, n, vistas) {
-    const memo = {}, saem = [], total = new Set([].concat(...categorias.map(c => LISTAS[c]))).size;
-    const evita = vistas && vistas.length + n <= total ? vistas : [];
-    const serve = w => !saem.includes(w) && !evita.includes(w);
-    const uma = (s, k) => {
-      const c = categorias[k % categorias.length], l = LISTAS[c], q = Math.floor(k / categorias.length), nome = `${s}/${c}/${Math.floor(q / l.length)}`;
-      if (!memo[nome]) memo[nome] = embaralha(l, sorteio(nome));
-      return memo[nome][q % l.length];
-    };
-    for (let k = p; k < p + n; k++) { const w = uma(semente, k); if (serve(w)) saem.push(w); }
-    for (let k = p; saem.length < n; k++) { const w = uma(semente + '+', k); if (serve(w)) saem.push(w); }
+  function palavras(semente, nivel, p, n, vistas) {
+    const l = LISTAS[nivel], memo = {}, saem = [], evita = vistas.length + n <= l.length ? vistas : [];
+    for (let k = p; saem.length < n; k++) {
+      const volta = Math.floor(k / l.length);
+      if (!memo[volta]) memo[volta] = embaralha(l, sorteio(`${semente}/${volta}`));
+      const w = memo[volta][k % l.length];
+      if (!saem.includes(w) && !evita.includes(w)) saem.push(w);
+    }
     return saem;
   }
 
   // Modos:
   //   duelo     25 palavras. A dica de número X dá X tiros. Quem passa guarda os tiros que sobraram; quem erra perde todos.
   //   texas     igual ao duelo, e as palavras fechadas trocam de lugar e de dono depois que os dois bandos jogam.
-  //   tiroteio  5 palavras por rodada (2 de cada bando e 1 dinamite) e 2 tiros por bando. Ganha quem chegar à meta;
-  //             os dois sempre completam a rodada, empate vai para mais uma, e quem começa alterna.
+  //   tiroteio  tabuleiro fixo de 25. Cada rodada sorteia 5 das fechadas: 2 de cada bando e 1 dinamite; o resto é de moradores.
+  //             2 tiros por bando. Ganha quem chegar à meta; os dois sempre completam a rodada, empate vai para mais uma,
+  //             e quem começa alterna. Com menos de 5 fechadas, ganha quem tem mais acertos; empate abre outro tabuleiro.
   // Em todos, quem acerta a dinamite perde na hora, e palavra do outro bando conta para ele.
   //
-  // p: {modo, semente, rodada, categorias, meta}. A partida é a lista de jogadas; desfazer é tirar a última.
-  // {t:'dica',texto,n} · {t:'abre',i} · {t:'passa'} · {t:'leva'} (próximas 5 palavras do tiroteio)
+  // p: {modo, semente, rodada, nivel, meta}. A partida é a lista de jogadas; desfazer é tirar a última.
+  // {t:'dica',texto,n} · {t:'abre',i} · {t:'passa'} · {t:'leva'} (próxima rodada do tiroteio)
   function partida(p, jogadas) {
     const tiroteio = p.modo === 'tiroteio', base = `${p.semente}#${p.rodada}`;
     const primeiro = sorteio(base)() < .5 ? 'a' : 'b';
-    const s = { vez: primeiro, volta: 1, cartas: [], ordem: [], dica: null, tiros: 0, usados: 0, banco: { a: 0, b: 0 }, pontos: { a: 0, b: 0 }, faltam: { a: 0, b: 0 }, trocas: 0, fimVolta: false, vencedor: null, motivo: '' };
-    const da = (lista, donos) => {
-      s.cartas = lista.map((palavra, i) => ({ palavra, dono: donos[i], aberta: false }));
-      s.ordem = lista.map((_, i) => i);
-      s.faltam = { a: donos.filter(d => d === 'a').length, b: donos.filter(d => d === 'b').length };
-    };
-    const vistas = [];
-    const daCinco = () => {
-      const lista = palavras(p.semente, p.categorias, (p.rodada - 1) * 50 + (s.volta - 1) * 5, 5, vistas);
+    const s = { vez: primeiro, volta: 1, mesa: 0, cartas: [], ordem: [], dica: null, tiros: 0, usados: 0, banco: { a: 0, b: 0 }, pontos: { a: 0, b: 0 }, faltam: { a: 0, b: 0 }, trocas: 0, fimVolta: false, acabou: false, vencedor: null, motivo: '' };
+    const vistas = [], fechadas = () => s.ordem.filter(i => !s.cartas[i].aberta);
+    function mesa(donos) {
+      const lista = palavras(p.semente, p.nivel, (p.rodada - 1) * 25 + s.mesa * 25, 25, vistas);
       vistas.push(...lista);
-      da(lista, embaralha(['a', 'a', 'b', 'b', 'x'], sorteio(`${base}~${s.volta}`)));
-    };
-    if (tiroteio) daCinco();
-    else da(palavras(p.semente, p.categorias, (p.rodada - 1) * 25, 25), embaralha([...Array(9).fill(primeiro), ...Array(8).fill(rival(primeiro)), ...Array(7).fill('n'), 'x'], sorteio(base + '!')));
+      s.mesa++;
+      s.cartas = lista.map((palavra, i) => ({ palavra, dono: donos ? donos[i] : 'n', aberta: false }));
+      s.ordem = lista.map((_, i) => i);
+    }
+    function sorteiaCinco() {
+      const f = fechadas(), cinco = embaralha(f, sorteio(`${base}~${s.volta}`)).slice(0, 5);
+      for (const i of f) s.cartas[i].dono = 'n';
+      cinco.forEach((i, k) => { s.cartas[i].dono = 'aabbx'[k]; });
+      s.faltam = { a: 2, b: 2 };
+    }
+    if (tiroteio) { mesa(); sorteiaCinco(); }
+    else {
+      mesa(embaralha([...Array(9).fill(primeiro), ...Array(8).fill(rival(primeiro)), ...Array(7).fill('n'), 'x'], sorteio(base + '!')));
+      s.faltam[primeiro] = 9; s.faltam[rival(primeiro)] = 8;
+    }
 
     function embaralhaMesa() { // as fechadas trocam de lugar e de dono, dinamite também; as quantidades de cada bando não mudam
-      const r = sorteio(`${base}~${s.volta}`), fechadas = s.ordem.filter(i => !s.cartas[i].aberta);
-      const lugares = embaralha(fechadas, r), donos = embaralha(fechadas.map(i => s.cartas[i].dono), r);
+      const r = sorteio(`${base}~${s.volta}`), f = fechadas();
+      const lugares = embaralha(f, r), donos = embaralha(f.map(i => s.cartas[i].dono), r);
       s.ordem = s.ordem.map(i => s.cartas[i].aberta ? i : lugares.pop());
-      for (const i of fechadas) s.cartas[i].dono = donos.pop();
+      for (const i of f) s.cartas[i].dono = donos.pop();
     }
     function troca() {
       s.dica = null; s.tiros = 0; s.usados = 0; s.trocas++;
@@ -91,7 +93,9 @@ const Regras = (() => {
       if (s.trocas % 2) return;
       if (tiroteio) {
         s.fimVolta = true;
-        if (Math.max(s.pontos.a, s.pontos.b) >= p.meta && s.pontos.a !== s.pontos.b) { s.vencedor = s.pontos.a > s.pontos.b ? 'a' : 'b'; s.motivo = 'meta'; }
+        s.acabou = fechadas().length < 5;
+        const chegou = Math.max(s.pontos.a, s.pontos.b) >= p.meta;
+        if ((chegou || s.acabou) && s.pontos.a !== s.pontos.b) { s.vencedor = s.pontos.a > s.pontos.b ? 'a' : 'b'; s.motivo = chegou ? 'meta' : 'acabou'; }
       } else {
         s.volta++;
         if (p.modo === 'texas') embaralhaMesa();
@@ -100,7 +104,7 @@ const Regras = (() => {
     for (const j of jogadas) {
       if (s.vencedor) break;
       if (s.fimVolta) {
-        if (j.t === 'leva') { s.fimVolta = false; s.volta++; s.vez = s.volta % 2 ? primeiro : rival(primeiro); daCinco(); }
+        if (j.t === 'leva') { s.fimVolta = false; s.volta++; s.vez = s.volta % 2 ? primeiro : rival(primeiro); if (s.acabou) { s.acabou = false; mesa(); } sorteiaCinco(); }
         continue;
       }
       if (j.t === 'dica' && !s.usados) { // antes do primeiro tiro dá para corrigir a dica
@@ -120,6 +124,6 @@ const Regras = (() => {
     }
     return s;
   }
-  return { LISTAS, arruma, valido, novoCodigo, partida, palavras };
+  return { LISTAS, arruma, valido, novoCodigo, partida };
 })();
 if (typeof module !== 'undefined') module.exports = Regras;

@@ -10,7 +10,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 let sala = null, est = null, papel = '', codigo = '', conectado = false, vazia = false, nova = false;
 let sel = null, chaveVisivel = true, abertasAntes = null, trava = null, foco = '';
-const escolha = { modo: 'duelo', categorias: ['variadas'], meta: CONFIG.metaPadrao, tempo: 0 };
+const escolha = { modo: 'duelo', nivel: 'dificil', meta: CONFIG.metaPadrao, tempo: 0 };
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const troca = (pai, filhos) => { pai.textContent = ''; for (const f of filhos) pai.appendChild(f); };
@@ -121,22 +121,12 @@ function opcoes() {
     return b;
   }));
   seg('s-modo', 'modo', CONFIG.modos.map(m => [m.id, m.nome]));
+  seg('s-nivel', 'nivel', CONFIG.niveis.map(n => [n.id, n.nome]));
   seg('s-meta', 'meta', CONFIG.metas.map(n => [n, n]));
   seg('s-tempo', 'tempo', CONFIG.tempos.map(t => [t, t ? t + ' min' : 'Livre']));
   $('fs-meta').hidden = escolha.modo !== 'tiroteio';
-  troca($('s-cat'), CONFIG.categorias.map(c => {
-    const tem = escolha.categorias.includes(c.id);
-    const b = botao(c.nome, '', () => {
-      const outras = escolha.categorias.filter(x => x !== c.id);
-      if (!tem) outras.push(c.id);
-      if (outras.length) escolha.categorias = outras; // sempre fica pelo menos uma
-      opcoes();
-    });
-    b.setAttribute('aria-pressed', tem);
-    return b;
-  }));
 }
-$('comecar').onclick = () => publica({ fase: 'jogo', modo: escolha.modo, categorias: escolha.categorias.slice(), meta: escolha.meta, tempo: escolha.tempo, semente: aleatorio(), rodada: 1, jogadas: [], vitorias: { a: 0, b: 0 }, inicio: Date.now() });
+$('comecar').onclick = () => publica({ fase: 'jogo', modo: escolha.modo, nivel: escolha.nivel, meta: escolha.meta, tempo: escolha.tempo, semente: aleatorio(), rodada: 1, jogadas: [], vitorias: { a: 0, b: 0 }, inicio: Date.now() });
 let papelDoCodigo = 'xerife';
 for (const b of document.querySelectorAll('[data-papel]')) b.onclick = () => { papelDoCodigo = b.dataset.papel; };
 $('f-codigo').onsubmit = ev => {
@@ -179,9 +169,9 @@ function desenhaJogo() {
     d.appendChild(el('strong', '', tiroteio ? s.pontos[e] : s.faltam[e])); d.appendChild(n); d.appendChild(icone('i-' + e));
     return d;
   }));
-  const vez = [];
-  if (fim) { vez.push(el('b', '', `${E[fim].as} venceram`)); vez.push(el('span', '', { dinamite: 'O outro bando acertou a dinamite.', palavras: 'Acharam todas as palavras.', meta: `Chegaram à meta: ${s.pontos[fim]} a ${s.pontos[fim === 'a' ? 'b' : 'a']}.` }[s.motivo])); }
-  else if (s.fimVolta) { vez.push(el('b', '', 'Fim da rodada')); vez.push(el('span', '', Math.max(s.pontos.a, s.pontos.b) >= est.meta ? 'Empate na meta: mais uma rodada.' : 'Um Xerife traz as próximas palavras.')); }
+  const vez = [], placar = `${Math.max(s.pontos.a, s.pontos.b)} a ${Math.min(s.pontos.a, s.pontos.b)}`;
+  if (fim) { vez.push(el('b', '', `${E[fim].as} venceram`)); vez.push(el('span', '', { dinamite: 'O outro bando acertou a dinamite.', palavras: 'Acharam todas as palavras.', meta: `Chegaram à meta: ${placar}.`, acabou: `As palavras acabaram: ${placar}.` }[s.motivo])); }
+  else if (s.fimVolta) { vez.push(el('b', '', 'Fim da rodada')); vez.push(el('span', '', s.acabou ? 'Empate e as palavras acabaram: a próxima abre um tabuleiro novo.' : Math.max(s.pontos.a, s.pontos.b) >= est.meta ? 'Empate na meta: mais uma rodada.' : 'As palavras de cada bando vão mudar.')); }
   else {
     if (s.dica) {
       vez.push(el('b', '', s.dica.texto ? `${s.dica.texto}, ${s.dica.n}` : s.dica.n));
@@ -192,16 +182,16 @@ function desenhaJogo() {
     if (est.tempo) { const c = el('time'); c.id = 'cron'; vez.push(c); }
   }
   troca($('vez'), vez);
-  const chave = `${est.semente}/${est.rodada}/${tiroteio ? s.volta : ''}`, abertas = s.ordem.filter(i => s.cartas[i].aberta);
+  const chave = `${est.semente}/${est.rodada}/${s.mesa}`, abertas = s.ordem.filter(i => s.cartas[i].aberta);
   const novas = abertasAntes && abertasAntes.chave === chave ? abertas.filter(i => !abertasAntes.lista.includes(i)) : [];
   const mexeu = abertasAntes && abertasAntes.chave === chave && abertasAntes.ordem !== s.ordem.join();
   abertasAntes = { chave, lista: abertas, ordem: s.ordem.join() };
   const verChave = xerife && chaveVisivel;
-  $('grade').className = 'grade' + (tiroteio ? ' cinco' : '');
   troca($('grade'), s.ordem.map((i, lugar) => {
     const c = s.cartas[i], marca = livre && s.dica && !c.aberta;
-    const b = carta(c.palavra, c.aberta || revela || verChave ? c.dono : '', marca ? 'button' : 'div');
-    if (revela && !c.aberta) b.classList.add('fora');
+    const mostraDono = c.aberta || fim || verChave || (s.fimVolta && c.dono !== 'n');
+    const b = carta(c.palavra, mostraDono ? c.dono : '', marca ? 'button' : 'div');
+    if (revela && !c.aberta && mostraDono) b.classList.add('fora');
     if (c.aberta && verChave && !revela) b.classList.add('saiu');
     if (novas.includes(i)) b.classList.add('nova');
     else if (mexeu && !c.aberta) b.classList.add('mexeu');
@@ -222,7 +212,7 @@ function desenhaAcoes(s, fim, tiroteio) {
     const v = { a: est.vitorias.a, b: est.vitorias.b }; v[fim]++;
     publica({ rodada: est.rodada + 1, jogadas: [], vitorias: v, inicio: Date.now() });
   })];
-  else if (s.fimVolta) a = [desfaz, botao('Próximas palavras', 'cheio', () => joga({ t: 'leva' }))];
+  else if (s.fimVolta) a = [desfaz, botao('Próxima rodada', 'cheio', () => joga({ t: 'leva' }))];
   else if (sel !== null) a = [botao('Cancelar', 'botao', () => { sel = null; desenhaJogo(); }), botao(`Marcar “${s.cartas[sel].palavra}”`, 'cheio', () => joga({ t: 'abre', i: sel }))];
   else {
     a = [desfaz, olho];
@@ -236,7 +226,7 @@ function ajusta() { // tamanho da letra pela carta e pelo tamanho da palavra
   const w = g.firstChild.clientWidth, h = g.firstChild.clientHeight;
   for (const c of g.children) {
     const s = c.lastChild, n = Math.max(5, s.textContent.length);
-    s.style.fontSize = Math.max(9, Math.min(w * 1.58 / n, w * .25, h * .42, w > h * 3 ? w * .11 : 72)).toFixed(1) + 'px';
+    s.style.fontSize = Math.max(9, Math.min(w * 1.58 / n, w * .25, h * .42, 72)).toFixed(1) + 'px';
   }
 }
 addEventListener('resize', ajusta);
