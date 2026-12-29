@@ -24,12 +24,12 @@ const Regras = (() => {
     for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
     return v;
   }
-  const arruma = s => s.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase().slice(0, 4);
-  const valido = c => c.length === 4 && [...c].every((l, i) => (i % 2 ? VOG : CONS).includes(l));
-  function novoCodigo() {
+  const arruma = s => s.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase();
+  const valido = (c, n) => c.length === (n || 4) && [...c].every((l, i) => (i % 2 ? VOG : CONS).includes(l));
+  function novoCodigo(n) { // 4 letras no presencial, 6 no online
     const de = s => s[Math.floor(Math.random() * s.length)];
     let c;
-    do c = de(CONS) + de(VOG) + de(CONS) + de(VOG); while (EVITAR.has(c));
+    do { c = ''; while (c.length < (n || 4)) c += de(CONS) + de(VOG); } while (EVITAR.has(c.slice(0, 4)) || EVITAR.has(c.slice(-4)));
     return c;
   }
   const rival = e => e === 'a' ? 'b' : 'a';

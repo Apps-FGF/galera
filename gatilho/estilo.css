@@ -39,7 +39,6 @@ button:disabled{opacity:.4;cursor:default}
 .coluna{width:100%;max-width:440px;margin:auto;display:grid;grid-gap:14px;text-align:center}
 .larga{max-width:1100px}.larga>.botao{width:100%;max-width:440px;margin:0 auto}
 .modos{display:grid;grid-gap:10px;text-align:left}.modos .placa b{font-size:26px}
-.placa.breve{opacity:.72;box-shadow:none;background:#d9b981}
 @media(min-width:760px){.modos{grid-template-columns:repeat(3,1fr);grid-gap:16px}.modos .placa{align-items:flex-start;padding:26px 24px;min-height:190px;font-size:21px}.modos .placa b{font-size:36px;margin-bottom:10px}.larga{grid-gap:28px;font-size:21px}.larga h1{font-size:56px}}
 .coluna h1{font-size:40px}.grande{width:110px;height:110px;margin:0 auto;color:var(--ouro)}
 .cod{font-family:Rye,serif;font-weight:400;letter-spacing:.1em;color:var(--ouro)}
@@ -104,3 +103,70 @@ dialog button:focus,dialog input:focus{outline-color:var(--tinta)}
 @keyframes mexe{0%{transform:rotateY(180deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.p.mexeu,.p.nova{animation:none}}
 dialog h3{font:400 19px/1.1 Rye,serif;margin:4px 0 -8px}
+
+/* ===== online ===== */
+.media{max-width:640px;margin:0 auto}
+.cheio,.botao{display:block}
+.campo{text-align:left;margin-bottom:-8px}
+.av{display:block;border-radius:6px;overflow:hidden;flex:none}.av svg{display:block;width:100%;height:100%}
+.avatares{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:8px}
+.avatares .av{padding:0;min-height:0}
+.avatares .av[aria-pressed=true]{box-shadow:0 0 0 3px var(--madeira),0 0 0 6px var(--ouro)}
+.avatares .av:disabled{opacity:.25}
+.times,.dupla,.bandos{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
+.time{background:var(--tabua);box-shadow:inset 0 0 0 2px var(--linha);padding:12px 8px}
+.time svg{display:block;width:40px;height:40px;margin:0 auto 4px}.time b{display:block;font:400 20px/1.2 Rye,serif}.time small,.quem small,.bando h2 small{display:block;font:400 14px/1.2 Zilla,serif}
+.time.a[aria-pressed=true]{background:var(--a);color:var(--a-ink);box-shadow:inset 0 0 0 3px var(--papel)}
+.time.b[aria-pressed=true]{background:var(--b);color:var(--b-ink);box-shadow:inset 0 0 0 3px var(--papel)}
+.time:disabled{opacity:1}.time:disabled[aria-pressed=false]{opacity:.35}
+.bando{border-radius:6px;padding:8px;text-align:left;color:var(--a-ink);background:var(--a)}.bando.b{background:var(--b);color:var(--b-ink)}
+.bando h2{font-size:19px;display:flex;align-items:center;flex-wrap:wrap;padding:2px 2px 8px}.bando h2 svg{width:26px;height:26px;margin-right:6px}.bando h2 small{width:100%}
+.bando ul{list-style:none;margin:0;padding:0;display:grid;grid-gap:6px}
+.jog{display:flex;align-items:center;width:100%;min-height:52px;padding:4px;border-radius:6px;text-align:left;background:rgba(18,7,5,.28);line-height:1.15}
+.jog .av{width:40px;height:40px;margin-right:6px}.quem{flex:1}.quem b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.jog>svg{width:20px;height:20px;margin:0 2px;flex:none;color:var(--ouro);--furo:#5c2417}
+.jog.longe .av{opacity:.4}
+.ninguem{padding:12px 6px}
+.ajustes{display:grid;grid-gap:14px}
+#l-texto{padding-top:6px}
+.copiado:empty,#l-falta:empty{display:none}.copiado{padding-top:8px;overflow-wrap:anywhere}
+#t-sala strong.cod{font-size:52px}
+.ident{display:flex;align-items:center}.ident .av{width:64px;height:64px;margin-right:14px}
+dialog .bando ul .jog{color:inherit}
+.espera{align-self:center;text-align:center;line-height:1.25}
+#t-jogo .acoes{min-height:50px}
+
+/* conversa: barra embaixo no celular, coluna fixa em tela larga */
+.barra{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;border-radius:0;text-align:left;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--papel);color:var(--tinta)}
+.barra span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra i,.abas i{font-style:normal;display:inline-block;min-width:24px;padding:0 7px;margin-left:8px;border-radius:12px;background:#a5341d;color:#fff;text-align:center;line-height:24px;font-size:15px}
+.com-conversa .tela,.com-conversa #t-jogo{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+.conversa{position:fixed;z-index:4;left:0;right:0;top:0;height:var(--alto,100%);display:none;flex-direction:column;background:#1d0b07;box-shadow:0 -2px 0 var(--linha)}
+.falando .conversa{display:flex}.falando .barra{display:none}
+.abas{display:flex;flex:none}.abas button{border-radius:0;min-height:46px;padding:8px 10px;background:var(--tabua)}.abas button:not(.ic){flex:1}.abas .ic{width:50px;height:auto;padding:12px}
+.abas [aria-selected=true]{background:var(--papel);color:var(--tinta)}.abas .a[aria-selected=true]{background:var(--a);color:var(--a-ink)}.abas .b[aria-selected=true]{background:var(--b);color:var(--b-ink)}
+#m-lista{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;list-style:none;margin:0;padding:10px 12px}
+#m-lista li{display:flex;align-items:flex-start;margin-bottom:10px;line-height:1.25}
+#m-lista .av{width:34px;height:34px;margin-right:9px}#m-lista p{overflow-wrap:anywhere}
+#m-lista .a b{color:#ff9478}#m-lista .b b{color:#6fd0d4}
+#f-msg{display:flex;flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:inset 0 2px 0 var(--tabua)}
+#f-msg input{flex:1;margin-right:8px}.teclado #f-msg{padding-bottom:8px}
+/* na partida, o tabuleiro continua à vista em cima da conversa */
+.falando.em-jogo{overflow:hidden}
+.falando.em-jogo .conversa{top:calc(var(--alto,100vh)*.5);height:calc(var(--alto,100vh)*.5)}
+.falando.em-jogo #t-jogo{height:calc(var(--alto,100vh)*.5);min-height:0;padding-bottom:6px}
+.falando.em-jogo .topo,.falando.em-jogo .acoes{display:none}
+.teclado .falando.em-jogo .placar{display:none}.teclado .falando.em-jogo .grade{grid-gap:3px}
+@media(min-width:1000px){
+  .barra,#m-fechar{display:none!important}
+  .com-conversa,.falando.em-jogo{padding-right:350px;overflow:visible}
+  .com-conversa .conversa,.falando.em-jogo .conversa{display:flex;left:auto;top:0;width:350px;height:100%;box-shadow:inset 2px 0 0 var(--linha)}
+  .com-conversa .tela,.com-conversa #t-jogo,.falando.em-jogo #t-jogo{padding-bottom:16px}
+  .falando.em-jogo #t-jogo{height:100%}.falando.em-jogo .topo,.falando.em-jogo .acoes{display:flex}
+}
+@media(max-height:560px) and (orientation:landscape) and (max-width:999px){
+  .falando.em-jogo{padding-right:45%}
+  .falando.em-jogo #t-jogo{height:var(--alto,100vh)}
+  .falando.em-jogo .conversa{top:0;left:auto;width:45%;height:var(--alto,100vh)}
+}
+.par1 button{width:100%}

@@ -7,8 +7,8 @@ const Sala = (() => {
   const OLA = 'ola';
   const eu = Math.random().toString(36).slice(2, 10);
 
-  // Cliente MQTT 3.1.1 mínimo: conecta, assina um tópico e publica nele com QoS 0.
-  function liga(url, topico, avisa) {
+  // Cliente MQTT 3.1.1 mínimo: conecta, assina um tópico (e o que estiver abaixo dele, com "ramos") e publica nele com QoS 0.
+  function liga(url, topico, avisa, ramos) {
     const enc = new TextEncoder(), dec = new TextDecoder();
     let ws, buf = new Uint8Array(0), pronto = false, vivo = 0, espera = 1000, fim = false, religa, bate;
     const texto = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
@@ -19,7 +19,7 @@ const Sala = (() => {
     };
     const manda = p => { if (ws && ws.readyState === 1) ws.send(p); };
     function trata(tipo, c) {
-      if (tipo >> 4 === 2) { if (c[1] === 0) manda(pacote(0x82, [0, 1, ...texto(topico), 0])); else ws.close(); }
+      if (tipo >> 4 === 2) { if (c[1] === 0) manda(pacote(0x82, [0, 1, ...texto(topico + (ramos ? '/#' : '')), 0])); else ws.close(); }
       else if (tipo >> 4 === 9) { pronto = true; espera = 1000; avisa.pronto(true); }
       else if (tipo >> 4 === 3) {
         const n = c[0] * 256 + c[1], pos = 2 + n + (tipo & 6 ? 2 : 0);
@@ -57,7 +57,7 @@ const Sala = (() => {
     }
     abre();
     return {
-      envia: (s, semGuardar) => { if (pronto) manda(pacote(semGuardar ? 0x30 : 0x31, [...texto(topico), ...enc.encode(s)])); },
+      envia: (s, semGuardar, ramo) => { if (pronto) manda(pacote(semGuardar ? 0x30 : 0x31, [...texto(topico + (ramo ? '/' + ramo : '')), ...enc.encode(s)])); },
       confere: () => { if (fim) return; if (!ws || Date.now() - vivo > 12000) { espera = 1000; cai(); clearTimeout(religa); abre(); } },
       fecha: () => { fim = true; cai(); clearTimeout(religa); },
     };
@@ -67,6 +67,10 @@ const Sala = (() => {
   function limpa(e, codigo) { // devolve só o que é esperado, ou null
     if (!e || typeof e !== 'object' || e.codigo !== codigo || !Number.isFinite(e.v) || typeof e.por !== 'string') return null;
     if (e.v < Date.now() - VALIDADE || e.v > Date.now() + VALIDADE) return null;
+    const p = limpaPartida(e);
+    return p && Object.assign({ codigo, v: e.v, por: e.por.slice(0, 12) }, p);
+  }
+  function limpaPartida(e) { // a parte que vale também para a versão online
     if (!['espera', 'jogo'].includes(e.fase) || !CONFIG.modos.some(m => m.id === e.modo) || !CONFIG.niveis.some(n => n.id === e.nivel) || !/^[a-z0-9]{1,16}$/.test(e.semente)) return null;
     if (!inteiro(e.meta, 1, 99) || !inteiro(e.tempo, 0, 60) || !inteiro(e.rodada, 1, 9999) || !Number.isFinite(e.inicio)) return null;
     if (!e.vitorias || !inteiro(e.vitorias.a, 0, 9999) || !inteiro(e.vitorias.b, 0, 9999) || !Array.isArray(e.jogadas) || e.jogadas.length > 400) return null;
@@ -78,7 +82,7 @@ const Sala = (() => {
       else if (j.t === 'dica' && typeof j.texto === 'string' && inteiro(j.n, 1, 9)) jogadas.push({ t: 'dica', texto: j.texto.slice(0, 24), n: j.n });
       else return null;
     }
-    return { codigo, v: e.v, por: e.por.slice(0, 12), fase: e.fase, modo: e.modo, nivel: e.nivel, meta: e.meta, semente: e.semente, tempo: e.tempo, rodada: e.rodada, inicio: e.inicio, vitorias: { a: e.vitorias.a, b: e.vitorias.b }, jogadas };
+    return { fase: e.fase, modo: e.modo, nivel: e.nivel, meta: e.meta, semente: e.semente, tempo: e.tempo, rodada: e.rodada, inicio: e.inicio, vitorias: { a: e.vitorias.a, b: e.vitorias.b }, jogadas };
   }
   const maisNovo = (a, b) => !b || a.v > b.v || (a.v === b.v && a.por > b.por);
   const nova = codigo => ({ codigo, v: 0, por: eu, fase: 'espera', modo: 'duelo', nivel: 'dificil', meta: CONFIG.metaPadrao, semente: 'x', tempo: 0, rodada: 1, inicio: 0, vitorias: { a: 0, b: 0 }, jogadas: [] });
@@ -129,5 +133,5 @@ const Sala = (() => {
       },
     };
   }
-  return { entra, limpa };
+  return { entra, limpa, limpaPartida, liga };
 })();

@@ -16,3 +16,4 @@ jobs:
           node-version: 22
       - run: node testes/regras.js
       - run: node testes/servicos.js
+      - run: node testes/online.js

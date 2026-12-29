@@ -1,5 +1,6 @@
 // Telas do Gatilho. O endereço diz onde a pessoa está:
 //   #  início · #presencial  modos · #duelo, #tiroteio, #texas  papel · #entrar  digita um código
+//   #online e #online-CODIGO  a versão online (telas-online.js)
 //   #tv e #xerife  abrem uma sala nova · #tv-CODE  assiste · #xerife-CODE  comanda
 // Escrito sem recursos novos do JavaScript (?. ?? replaceChildren), para abrir no navegador de TVs antigas.
 {
@@ -8,6 +9,7 @@ const E = CONFIG.equipes;
 const GUARDA = 'glab-gatilho';
 const SVG = 'http://www.w3.org/2000/svg';
 
+let online = false; // na versão online, quem guarda a sala é telas-online.js
 let sala = null, est = null, papel = '', codigo = '', conectado = false, vazia = false, nova = false;
 let sel = null, chaveVisivel = true, abertasAntes = null, trava = null, foco = '';
 const escolha = { modo: 'duelo', nivel: 'dificil', meta: CONFIG.metaPadrao, tempo: 0 };
@@ -29,8 +31,10 @@ function rota() {
   const h = location.hash.slice(1);
   let m;
   if (h === 'tv' || h === 'xerife') return location.replace(`#${h}-${novoCodigo()}`);
+  if ((m = /^online-([a-z]{6})$/i.exec(h)) && Regras.valido(m[1].toUpperCase(), 6)) { sai(); online = true; return remota.entra(m[1].toUpperCase()); }
   if ((m = /^(tv|xerife)-([a-z]{4})$/i.exec(h)) && Regras.valido(m[2].toUpperCase())) return entra(m[1].toLowerCase(), m[2].toUpperCase());
   sai();
+  if (h === 'online') return remota.inicio();
   if (modo(h)) {
     escolha.modo = h;
     $('pp-nome').textContent = modo(h).nome; $('pp-texto').textContent = modo(h).texto;
@@ -42,6 +46,8 @@ function rota() {
 function novoCodigo() { const c = Regras.novoCodigo(); nova = c; return c; }
 function sai() {
   if (sala) sala.fecha();
+  if (online) remota.fecha();
+  online = false;
   sala = null; est = null; papel = ''; codigo = ''; sel = null; abertasAntes = null; conectado = false; vazia = false;
   $('rede').hidden = true;
 }
@@ -66,9 +72,9 @@ function rede() {
   if (conectado) { caiu = 0; $('rede').hidden = true; return; }
   if (!caiu) caiu = Date.now();
   // um tropeço curto não precisa de aviso
-  setTimeout(() => { $('rede').hidden = !(sala && !conectado && est); }, 3000);
+  setTimeout(() => { $('rede').hidden = !((sala && est || online) && !conectado); }, 3000);
 }
-function publica(muda) { est = sala.publica(muda); guarda(); desenha(); }
+function publica(muda) { if (online) return remota.publica(muda); est = sala.publica(muda); guarda(); desenha(); }
 
 function mostra(id) {
   for (const t of document.querySelectorAll('.tela')) t.hidden = t.id !== id;
@@ -77,8 +83,8 @@ function mostra(id) {
 }
 async function acorda() { // tela sempre acesa durante a partida, quando o navegador deixa
   try {
-    if (sala && !trava && navigator.wakeLock) { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => { trava = null; }); }
-    else if (!sala && trava) await trava.release();
+    if ((sala || online) && !trava && navigator.wakeLock) { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => { trava = null; }); }
+    else if (!sala && !online && trava) await trava.release();
   } catch (e) { /* sem suporte */ }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) acorda(); });
@@ -139,6 +145,7 @@ $('f-codigo').onsubmit = ev => {
 
 /* ===== jogo ===== */
 function joga(j) {
+  if (online && !remota.ligado()) return; // sem internet a jogada se perderia
   const antes = Regras.partida(est, est.jogadas), jogadas = est.jogadas.concat(j), depois = Regras.partida(est, jogadas);
   sel = null;
   publica(j.t !== 'abre' || depois.trocas !== antes.trocas ? { jogadas, inicio: Date.now() } : { jogadas });
@@ -154,12 +161,16 @@ function carta(palavra, cor, tag) {
 }
 function desenhaJogo() {
   const xerife = papel === 'xerife', s = Regras.partida(est, est.jogadas), fim = s.vencedor, tiroteio = est.modo === 'tiroteio';
-  const revela = fim || s.fimVolta, livre = xerife && !revela;
+  // na sala presencial o Xerife comanda tudo; na online cada um tem a sua parte
+  const pode = online ? remota.pode(s) : { dica: xerife, tiro: xerife, passa: xerife, segue: xerife };
+  const revela = fim || s.fimVolta, livre = pode.tiro && !revela;
   if (sel !== null && (!livre || !s.dica || s.cartas[sel].aberta)) sel = null;
-  $('t-jogo').className = 'tela ' + papel;
+  $('t-jogo').className = 'tela ' + papel + (online ? ' online' : '');
   $('j-cod').textContent = codigo;
   $('j-rod').textContent = `${modo(est.modo).nome}, ${est.modo === 'duelo' ? 'partida ' + est.rodada : 'rodada ' + s.volta}`;
-  $('j-conv').style.visibility = xerife ? '' : 'hidden';
+  $('j-conv').style.visibility = xerife || online ? '' : 'hidden';
+  $('j-conv').setAttribute('aria-label', online ? 'Jogadores e sala' : 'Chamar a TV e o outro Xerife');
+  $('j-conv').firstElementChild.firstElementChild.setAttribute('href', online ? '#i-jogadores' : '#i-convidar');
   troca($('placar'), ['a', 'b'].map(e => {
     const v = est.vitorias[e] + (fim === e ? 1 : 0), n = el('span', '', E[e].nome);
     const d = el('div', `eq ${e}` + ((fim || (s.fimVolta ? '' : s.vez)) === e ? ' vezdela' : ''));
@@ -178,7 +189,9 @@ function desenhaJogo() {
       const t = el('span', '', nTiros(s.tiros) + ' '), balas = el('span', 'balas');
       for (let i = 0; i < Math.min(s.tiros, 8); i++) balas.appendChild(icone('i-bala'));
       t.appendChild(balas); vez.push(t);
-    } else vez.push(el('span', '', `Vez ${E[s.vez].da}. ${xerife ? 'Dê a dica.' : 'O Xerife vai dar a dica.'}`));
+      if (online) vez.push(el('span', '', remota.textoVez(s)));
+    } else if (online) vez.push(el('span', '', remota.textoVez(s)));
+    else vez.push(el('span', '', `Vez ${E[s.vez].da}. ${xerife ? 'Dê a dica.' : 'O Xerife vai dar a dica.'}`));
     if (est.tempo) { const c = el('time'); c.id = 'cron'; vez.push(c); }
   }
   troca($('vez'), vez);
@@ -199,25 +212,30 @@ function desenhaJogo() {
     if (marca) { b.setAttribute('aria-pressed', sel === i); b.onclick = () => { sel = sel === i ? null : i; desenhaJogo(); $('grade').children[lugar].focus(); }; }
     return b;
   }));
-  if (xerife) desenhaAcoes(s, fim, tiroteio);
+  if (xerife || online) desenhaAcoes(s, fim, tiroteio, pode);
   ajusta(); tique();
 }
-function desenhaAcoes(s, fim, tiroteio) {
-  const desfaz = botaoIcone('i-desfazer', 'Desfazer a última jogada', () => { sel = null; publica({ jogadas: est.jogadas.slice(0, -1), inicio: Date.now() }); });
+function desenhaAcoes(s, fim, tiroteio, pode) {
+  const espera = txt => el('p', 'espera', txt), desfaz = botaoIcone('i-desfazer', 'Desfazer a última jogada', () => { sel = null; publica({ jogadas: est.jogadas.slice(0, -1), inicio: Date.now() }); });
   desfaz.disabled = !est.jogadas.length;
   const olho = botaoIcone('i-chave', chaveVisivel ? 'Esconder o segredo' : 'Mostrar o segredo', () => { chaveVisivel = !chaveVisivel; desenhaJogo(); });
   const dica = () => { $('dica').value = s.dica ? s.dica.texto : ''; $('dn').hidden = tiroteio; $('dt').hidden = !tiroteio; $('d-dica').showModal(); };
   let a;
-  if (fim) a = [desfaz, botao('Próxima partida', 'cheio', () => {
-    const v = { a: est.vitorias.a, b: est.vitorias.b }; v[fim]++;
-    publica({ rodada: est.rodada + 1, jogadas: [], vitorias: v, inicio: Date.now() });
+  if (online && (fim || s.fimVolta) && !pode.segue) a = [espera(fim ? 'O Xerife ou o Capitão chama a próxima partida.' : 'O Xerife ou o Capitão chama a próxima rodada.')];
+  else if (fim) a = [desfaz, botao('Próxima partida', 'cheio', () => {
+    if (!online || remota.ligado()) publica(remota.seguinte(est, fim));
   })];
   else if (s.fimVolta) a = [desfaz, botao('Próxima rodada', 'cheio', () => joga({ t: 'leva' }))];
   else if (sel !== null) a = [botao('Cancelar', 'botao', () => { sel = null; desenhaJogo(); }), botao(`Marcar “${s.cartas[sel].palavra}”`, 'cheio', () => joga({ t: 'abre', i: sel }))];
   else {
-    a = [desfaz, olho];
-    if (!s.usados) a.push(botao(s.dica ? 'Trocar dica' : 'Dar a dica', s.dica ? 'botao' : 'cheio', dica));
-    a.push(botao(s.dica && !tiroteio && s.tiros ? `Passar e guardar ${s.tiros}` : 'Passar a vez', 'botao', () => joga({ t: 'passa' })));
+    a = online ? papel === 'xerife' ? [olho] : [] : [desfaz, olho];
+    if (pode.dica && !s.usados) a.push(botao(s.dica ? 'Trocar dica' : 'Dar a dica', s.dica ? 'botao' : 'cheio', dica));
+    if (pode.passa) a.push(botao(s.dica && !tiroteio && s.tiros ? `Passar e guardar ${s.tiros}` : 'Passar a vez', 'botao', () => joga({ t: 'passa' })));
+  }
+  if (online) { // desfazer fica com quem comanda a sala, no painel dos jogadores
+    a = a.filter(x => x !== desfaz);
+    if (!a.some(x => x !== olho)) a.push(espera(pode.tiro ? 'Toque na palavra para mirar.' : papel === 'pistoleiro' ? 'Combine o tiro com o bando na conversa.' : 'Aguarde a sua vez.'));
+    else if (pode.tiro && sel === null) a.unshift(espera('Toque na palavra para mirar.'));
   }
   troca($('acoes'), a);
 }
@@ -251,6 +269,7 @@ $('f-dica').onsubmit = ev => {
 
 /* ===== convite e janelas ===== */
 function convida() {
+  if (online) return remota.painel();
   $('c-cod').textContent = codigo;
   $('c-url').textContent = base().replace(/^https?:\/\//, '').replace(/(index\.html|\/)$/, '');
   $('c-msg').textContent = '';
@@ -279,6 +298,11 @@ for (const m of CONFIG.modos) {
   if (!$('modos').firstChild) a.setAttribute('data-foco', '');
   $('modos').appendChild(a);
 }
+const remota = TelasOnline({
+  $, el, troca, icone, botao, mostra, base, ajusta,
+  rede: sim => { conectado = sim; rede(); },
+  jogo: (e, p, c) => { est = e; papel = p; codigo = c; mostra('t-jogo'); desenhaJogo(); },
+});
 addEventListener('hashchange', rota);
 rota();
 }

@@ -26,6 +26,9 @@
   <symbol id="i-convidar" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 11.500V20h14v-8.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M8.500 5l-4 4 4 4M5 9h9a5 5 0 0 1 0 10h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chave" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/></symbol>
+  <symbol id="i-capitao" viewBox="0 0 48 48"><path d="M24 4v12M24 32v12M4 24h12M32 24h12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-jogadores" viewBox="0 0 24 24"><path d="M2.500 20c0-4 2.500-6 6-6s6 2 6 6M16 14.300c3.300 0 5.500 2 5.500 5.700" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8.500" cy="8" r="3.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 4.800a3.400 3.400 0 0 1 0 6.400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
 </svg>
 
 <main id="t-inicio" class="tela cena" hidden>
@@ -33,7 +36,7 @@
   <div class="titulo"><h1>Gatilho</h1><p>Uma palavra dispara todas as outras</p></div>
   <div class="papeis">
     <a class="placa" data-foco href="#presencial"><span><b>Presencial</b>Todos no mesmo lugar, com a TV ou os celulares</span></a>
-    <div class="placa breve"><span><b>Remota</b>Cada um na sua casa. Em breve</span></div>
+    <a class="placa" href="#online"><span><b>Online</b>Cada um na sua casa, até 8 jogadores, com chat</span></a>
     <button class="liso" data-abre="d-regras">Como jogar</button>
   </div>
 </main>
@@ -100,6 +103,55 @@
   </div>
 </main>
 
+<main id="t-online" class="tela meio" hidden>
+  <a class="ic" href="#" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></a>
+  <div class="coluna">
+    <h1>Jogar online</h1>
+    <p>De 4 a 8 jogadores, cada um no seu aparelho.</p>
+    <a class="cheio" id="o-volta" href="#online" hidden></a>
+    <button class="cheio" id="o-criar" data-foco>Criar uma sala</button>
+    <form class="coluna" id="f-online">
+      <label for="o-cod">Ou entre com o código que você recebeu.</label>
+      <input id="o-cod" class="codigo" placeholder="Código" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      <p class="erro" id="o-erro" role="alert"></p>
+      <button class="botao">Entrar na sala</button>
+    </form>
+  </div>
+</main>
+
+<main id="t-ficha" class="tela meio" hidden>
+  <a class="ic" href="#online" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></a>
+  <form class="coluna" id="f-ficha">
+    <p>Sala <span class="cod" id="f-cod"></span></p>
+    <label class="campo" for="f-nome">Seu nome</label>
+    <input id="f-nome" maxlength="14" autocomplete="nickname" enterkeyhint="done">
+    <fieldset><legend>Avatar</legend><div class="avatares" id="f-avatares"></div></fieldset>
+    <fieldset><legend>Bando</legend><div class="times" id="f-times"></div></fieldset>
+    <p class="erro" id="f-erro" role="alert"></p>
+    <button class="cheio" id="f-ir">Entrar na sala</button>
+  </form>
+</main>
+
+<main id="t-sala" class="tela meio" hidden>
+  <a class="ic" href="#online" data-sair aria-label="Sair da sala"><svg><use href="#i-voltar"/></svg></a>
+  <div class="coluna media">
+    <div><p>Código da sala</p><strong class="cod" id="l-cod"></strong><p id="l-qtd"></p></div>
+    <div class="par1"><button class="cheio" data-chamar>Chamar os amigos</button><p class="copiado" role="status"></p></div>
+    <div class="bandos" id="l-bandos"></div>
+    <p id="l-dica"></p>
+    <div class="dupla"><button class="botao" id="l-trocar">Trocar de bando</button><button class="botao" id="l-editar">Nome e avatar</button></div>
+    <p id="l-resumo"></p>
+    <div id="l-ajustes" class="ajustes">
+      <fieldset><legend>Modo</legend><div class="seg" id="l-modo"></div><p id="l-texto"></p></fieldset>
+      <fieldset id="l-fs-meta"><legend>Acertos para ganhar</legend><div class="seg" id="l-meta"></div></fieldset>
+      <fieldset><legend>Palavras</legend><div class="seg" id="l-nivel"></div></fieldset>
+      <fieldset><legend>Tempo por vez</legend><div class="seg" id="l-tempo"></div></fieldset>
+    </div>
+    <p id="l-falta" role="status"></p>
+    <button class="cheio" id="l-comecar">Começar</button>
+  </div>
+</main>
+
 <main id="t-aviso" class="tela meio" hidden>
   <a class="ic" href="#" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></a>
   <div class="coluna"><h1 id="a-tit"></h1><p id="a-txt" role="status"></p><a class="cheio" id="a-ir" href="#">Voltar ao início</a></div>
@@ -107,7 +159,7 @@
 
 <main id="t-jogo" class="tela" hidden>
   <header class="topo">
-    <a class="ic" href="#" aria-label="Sair da sala"><svg><use href="#i-voltar"/></svg></a>
+    <a class="ic" href="#" data-sair aria-label="Sair da sala"><svg><use href="#i-voltar"/></svg></a>
     <div class="sala"><b id="j-cod"></b><span id="j-rod"></span></div>
     <button class="ic" id="j-conv" data-convidar aria-label="Chamar a TV e o outro Xerife"><svg><use href="#i-convidar"/></svg></button>
   </header>
@@ -116,6 +168,12 @@
   <div class="grade" id="grade"></div>
   <footer class="acoes" id="acoes"></footer>
 </main>
+<button id="barra" class="barra" hidden></button>
+<aside id="conversa" class="conversa" aria-label="Conversa" hidden>
+  <div class="abas" role="tablist"><button type="button" role="tab" id="aba-todos"></button><button type="button" role="tab" id="aba-bando"></button><button type="button" class="ic" id="m-fechar" aria-label="Fechar a conversa"><svg><use href="#i-fechar"/></svg></button></div>
+  <ul id="m-lista" role="log"></ul>
+  <form id="f-msg"><input id="m-txt" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Mensagem"><button class="cheio">Enviar</button></form>
+</aside>
 <p id="rede" role="status" hidden>Sem conexão. Tentando de novo…</p>
 
 <dialog id="d-dica"><form id="f-dica">
@@ -136,6 +194,31 @@
   <button class="cheio" data-fecha>Fechar</button>
 </div></dialog>
 
+<dialog id="d-painel"><div>
+  <h2>Sala <span class="cod" id="pn-cod"></span></h2>
+  <div class="bandos" id="pn-bandos"></div>
+  <div class="par1"><button class="botao" data-chamar>Chamar mais alguém</button><p class="copiado" id="pn-msg" role="status"></p></div>
+  <div class="ajustes" id="pn-manda"><button class="botao" id="pn-desfazer">Desfazer a última jogada</button><button class="botao" id="pn-sala">Encerrar e voltar para a sala</button></div>
+  <button class="botao" data-sair>Sair da sala</button>
+  <button class="cheio" data-fecha>Fechar</button>
+</div></dialog>
+
+<dialog id="d-jogador"><div>
+  <div class="ident" id="jg-quem"></div>
+  <p id="jg-aviso" class="erro"></p>
+  <button class="cheio" id="jg-xerife"></button>
+  <button class="cheio" id="jg-capitao"></button>
+  <button class="botao" id="jg-tirar">Tirar da sala</button>
+  <button class="botao" data-fecha>Cancelar</button>
+</div></dialog>
+
+<dialog id="d-sair"><div>
+  <h2>Sair da sala?</h2>
+  <p>Seu lugar fica livre para outra pessoa. Se você for Xerife ou Capitão, alguém do seu bando assume.</p>
+  <button class="cheio" data-fecha>Ficar</button>
+  <button class="botao" id="sair-sim">Sair da sala</button>
+</div></dialog>
+
 <dialog id="d-regras"><div>
   <h2>Como jogar</h2>
   <ol>
@@ -145,6 +228,8 @@
     <li>Os Pistoleiros dizem as palavras, uma por vez, e um Xerife marca. Cada palavra gasta um tiro.</li>
     <li>Quem acerta a dinamite perde na hora.</li>
   </ol>
+  <h3>Online</h3>
+  <p>Cada um entra do seu aparelho, com nome, avatar e bando. O Xerife dá a dica na tela, e o Capitão marca a palavra que o bando escolheu. A conversa tem duas abas: uma para todos e outra que só o seu bando lê.</p>
   <h3>Duelo</h3>
   <p>Junto com a dica, o Xerife diz quantas palavras ela liga, e o bando ganha esse número de tiros. Se passar a vez, guarda os tiros que sobraram para a próxima. Se errar, perde a vez e todos os tiros. Quem começa tem 9 palavras para achar, o outro bando tem 8. Ganha quem achar todas primeiro.</p>
   <h3>Tiroteio</h3>
@@ -159,6 +244,9 @@
 <script src="regras.js"></script>
 <script src="qrcode.js"></script>
 <script src="sala.js"></script>
+<script src="online.js"></script>
+<script src="avatares.js"></script>
+<script src="telas-online.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

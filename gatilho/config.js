@@ -18,4 +18,5 @@ const CONFIG = {
   // O jogo usa todos ao mesmo tempo: se um cair, o outro segura a partida.
   servidores: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'],
   topico: 'glab-galera/gatilho/4/',
+  online: { topico: 'glab-galera/online/1/', maximo: 8, minimoPorBando: 2 },
 };
