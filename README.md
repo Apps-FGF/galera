@@ -25,7 +25,7 @@ Na versão **online** (`gatilho/#online`), cada um usa o próprio aparelho, de 4
 
 ### Sincronização presencial
 
-Cada mudança manda a partida inteira para serviços MQTT públicos e gratuitos (lista em `gatilho/config.js`), que guardam a última e repassam aos outros aparelhos. O jogo usa todos ao mesmo tempo, então basta um no ar. Vale sempre a versão mais nova. Sem internet, o Xerife continua jogando, e os outros recebem tudo quando a conexão volta.
+Cada mudança manda a partida inteira para serviços MQTT públicos e gratuitos (lista em `gatilho/config.js`), que guardam a última e repassam aos outros aparelhos. O jogo usa todos ao mesmo tempo, então basta um no ar. Os serviços e o motivo de cada um ficam no `config.js`. Vale sempre a versão mais nova. Sem internet, o Xerife continua jogando, e os outros recebem tudo quando a conexão volta.
 
 Os serviços são públicos: quem souber o código pode entrar na sala. Só passam por eles o código, as jogadas e as dicas, nenhum dado pessoal.
 

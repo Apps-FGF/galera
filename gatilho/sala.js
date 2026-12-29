@@ -95,7 +95,7 @@ const Sala = (() => {
       c.liga = liga(url, CONFIG.topico + codigo, {
         pronto: sim => {
           c.desde = sim ? Date.now() : 0; c.visto = null;
-          if (sim) c.liga.envia(OLA, true);
+          if (sim) { c.liga.envia(OLA, true); for (const ms of [1500, 4000]) setTimeout(() => { if (!atual && !fechada) c.liga.envia(OLA, true); }, ms); } // alguns serviços perdem o primeiro
           const agora = con.some(x => x.desde);
           if (agora !== ligado) { ligado = agora; aviso.conexao(ligado); }
         },
