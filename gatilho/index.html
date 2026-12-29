@@ -172,6 +172,7 @@
 <aside id="conversa" class="conversa" aria-label="Conversa" hidden>
   <div class="abas" role="tablist"><button type="button" role="tab" id="aba-todos"></button><button type="button" role="tab" id="aba-bando"></button><button type="button" class="ic" id="m-fechar" aria-label="Fechar a conversa"><svg><use href="#i-fechar"/></svg></button></div>
   <ul id="m-lista" role="log"></ul>
+  <p id="m-mudo" class="mudo" hidden>Durante a partida, o Xerife só lê a conversa.</p>
   <form id="f-msg"><input id="m-txt" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Mensagem"><button class="cheio">Enviar</button></form>
 </aside>
 <p id="rede" role="status" hidden>Sem conexão. Tentando de novo…</p>
@@ -229,7 +230,7 @@
     <li>Quem acerta a dinamite perde na hora.</li>
   </ol>
   <h3>Online</h3>
-  <p>Cada um entra do seu aparelho, com nome, avatar e bando. O Xerife dá a dica na tela, e o Capitão marca a palavra que o bando escolheu. A conversa tem duas abas: uma para todos e outra que só o seu bando lê.</p>
+  <p>Cada um entra do seu aparelho, com nome, avatar e bando. O Xerife dá a dica na tela, e o Capitão marca a palavra que o bando escolheu. A conversa tem duas abas: uma para todos e outra que só o seu bando lê. Durante a partida, o Xerife lê as duas, mas não escreve.</p>
   <h3>Duelo</h3>
   <p>Junto com a dica, o Xerife diz quantas palavras ela liga, e o bando ganha esse número de tiros. Se passar a vez, guarda os tiros que sobraram para a próxima. Se errar, perde a vez e todos os tiros. Quem começa tem 9 palavras para achar, o outro bando tem 8. Ganha quem achar todas primeiro.</p>
   <h3>Tiroteio</h3>

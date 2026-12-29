@@ -170,3 +170,4 @@ dialog .bando ul .jog{color:inherit}
   .falando.em-jogo .conversa{top:0;left:auto;width:45%;height:var(--alto,100vh)}
 }
 .par1 button{width:100%}
+.mudo{flex:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;box-shadow:inset 0 2px 0 var(--tabua)}

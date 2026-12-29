@@ -260,6 +260,10 @@ const TelasOnline = g => {
   function abreConversa(q) { aberta = true; if (q) aba = q; desenha(); tamanho(); }
   function fechaConversa() { if (aberta) { aberta = false; $('m-txt').blur(); mudou(); setTimeout(g.ajusta, 0); } }
   function novas(q, l) { return l.filter(m => (m.bando ? 'bando' : 'todos') === q && m.de !== sala.eu && m.h > lido[q]).length; }
+  function calado() { // durante a partida o Xerife só lê, nas duas abas, para não dar dica extra
+    const e = sala.estado();
+    return e.fase === 'jogo' && funcao(sala.eu) === 'xerife' && !Regras.partida(e, e.jogadas).vencedor;
+  }
   let ultimaLista = '';
   function desenhaConversa() {
     const l = sala.mensagens(), t = eu().time;
@@ -282,10 +286,13 @@ const TelasOnline = g => {
       if (!vis.length) ul.appendChild(el('li', 'ninguem', aba === 'bando' ? `Só ${os(t)} leem o que for escrito aqui.` : 'Todos da sala leem o que for escrito aqui.'));
       ul.scrollTop = ul.scrollHeight;
     }
+    const mudo = calado();
+    if (mudo && !$('f-msg').hidden) $('m-txt').blur();
+    $('f-msg').hidden = mudo; $('m-mudo').hidden = !mudo;
     $('m-txt').placeholder = aba === 'bando' ? `Só para ${os(t)}` : 'Mensagem para todos';
     $('conversa').className = 'conversa ' + (aba === 'bando' ? t : 'geral');
     const u = l[l.length - 1], n = novas('todos', l) + novas('bando', l), b = $('barra');
-    troca(b, [el('span', '', u ? `${nome(u.de)}${u.bando ? ' (só bando)' : ''}: ${u.texto}` : 'Conversar')]);
+    troca(b, [el('span', '', u ? `${nome(u.de)}${u.bando ? ' (só bando)' : ''}: ${u.texto}` : mudo ? 'Ler a conversa' : 'Conversar')]);
     if (n) b.appendChild(el('i', '', n));
     b.setAttribute('aria-label', n ? `Abrir a conversa, ${n} novas` : 'Abrir a conversa');
   }
@@ -297,7 +304,7 @@ const TelasOnline = g => {
   for (const q of ['todos', 'bando']) $('aba-' + q).onclick = () => { aba = q; desenhaConversa(); };
   $('f-msg').onsubmit = ev => {
     ev.preventDefault();
-    const x = $('m-txt').value; if (!x.trim()) return;
+    const x = $('m-txt').value; if (!x.trim() || calado()) return;
     $('m-txt').value = ''; sala.fala(x, aba === 'bando');
   };
   // O teclado do celular cobre a tela: a conversa e o tabuleiro dividem só o que sobra.

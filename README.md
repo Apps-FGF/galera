@@ -21,7 +21,7 @@ Na versão **presencial**, a TV e os Xerifes dividem uma sala:
 
 Os aparelhos se encontram por um código de 4 letras ou pelo QR code da TV.
 
-Na versão **online** (`gatilho/#online`), cada um usa o próprio aparelho, de 4 a 8 jogadores, com nome, avatar e bando. O código tem 6 letras. Quem cria a sala escolhe os Xerifes, os Capitães e o modo, e pode desfazer jogadas ou tirar alguém. O Xerife da vez dá a dica, o Capitão da vez marca as palavras, e a conversa tem uma aba para todos e outra só do bando. Se quem criou a sala cai, o primeiro jogador conectado assume.
+Na versão **online** (`gatilho/#online`), cada um usa o próprio aparelho, de 4 a 8 jogadores, com nome, avatar e bando. O código tem 6 letras. Quem cria a sala escolhe os Xerifes, os Capitães e o modo, e pode desfazer jogadas ou tirar alguém. O Xerife da vez dá a dica, o Capitão da vez marca as palavras, e a conversa tem uma aba para todos e outra só do bando. Durante a partida, o Xerife só lê as duas. Se quem criou a sala cai, o primeiro jogador conectado assume.
 
 ### Sincronização presencial
 
