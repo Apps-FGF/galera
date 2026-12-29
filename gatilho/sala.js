@@ -17,8 +17,8 @@ const Sala = (() => {
       do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; t.push(d); } while (n);
       return new Uint8Array(t.concat(corpo));
     };
-    const manda = p => { if (ws && ws.readyState === 1) ws.send(p); };
-    function trata(tipo, c) {
+    const nn = Math.random().toString(36).slice(2, 5), LG = (...a) => console.log('DIAG', nn, Date.now() % 1e6, ...a); const manda = p => { LG('envia', ws && ws.readyState, p[0].toString(16), p.length); if (ws && ws.readyState === 1) ws.send(p); };
+    function trata(tipo, c) { LG('recebe', tipo.toString(16), c.length, tipo >> 4 === 2 || tipo >> 4 === 9 ? [...c].join() : '');
       if (tipo >> 4 === 2) { if (c[1] === 0) manda(pacote(0x82, [0, 1, ...texto(topico + (ramos ? '/#' : '')), 0])); else ws.close(); }
       else if (tipo >> 4 === 9) { pronto = true; espera = 1000; avisa.pronto(true); }
       else if (tipo >> 4 === 3) {
@@ -40,13 +40,13 @@ const Sala = (() => {
         trata(tipo, corpo);
       }
     }
-    function cai() {
+    function cai(e) { LG('CAI', e && e.type, e && e.code, e && e.reason, fim);
       clearInterval(bate); clearTimeout(religa);
       if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (e) { /* já fechado */ } ws = null; }
       if (pronto) { pronto = false; avisa.pronto(false); }
       if (!fim) { religa = setTimeout(abre, espera); espera = Math.min(espera * 2, 15000); }
     }
-    function abre() {
+    function abre() { LG('abre');
       buf = new Uint8Array(0); vivo = Date.now();
       try { ws = new WebSocket(url, 'mqtt'); } catch (e) { cai(); return; }
       ws.binaryType = 'arraybuffer';
