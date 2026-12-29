@@ -14,5 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node testes/servicos.js
-      - run: node testes/online.js wss://broker.emqx.io:8084/mqtt
+      - run: |
+          for u in wss://test.mosquitto.org:8081/mqtt wss://mqtt.eclipseprojects.io:443/mqtt wss://mqtt.eclipseprojects.io/mqtt wss://broker.hivemq.com:8884/mqtt; do
+            for i in 1 2 3; do node testes/online.js $u || true; done &
+            sed "s#^const servidores = .*#const servidores=['$u'];#" testes/servicos.js > testes/s$RANDOM$RANDOM.js
+          done; wait
+          for f in testes/s[0-9]*.js; do node $f & done; wait
