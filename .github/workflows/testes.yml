@@ -1,7 +1,7 @@
 name: Testes
 on:
   push:
-    branches: [main]
+    branches: [main, diagnostico-emqx]
   workflow_dispatch:
 permissions:
   contents: read

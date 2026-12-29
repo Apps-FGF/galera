@@ -98,7 +98,8 @@ const Online = (() => {
       c.liga = Sala.liga(url, CONFIG.online.topico + endereco, {
         pronto: sim => {
           c.desde = sim ? Date.now() : 0; c.visto = {}; c.prazo = {};
-          if (sim) sinal('ola', c);
+          // nem todo serviço guarda, e alguns perdem o que sai logo depois de conectar: por isso o OLÁ se repete
+          if (sim) for (const ms of [500, 2500, 6000]) setTimeout(() => sinal('ola', c), ms);
           const agora = con.some(x => x.desde);
           if (agora !== ligado) { ligado = agora; if (ligado) ligadoEm = Date.now(); aviso.conexao(ligado); }
         },
@@ -112,10 +113,10 @@ const Online = (() => {
       if (o.k === 'ola' || o.k === 'aqui') {
         if (!ID.test(o.id) || o.id === eu.id) return;
         const antes = online(o.id); vistos[o.id] = Date.now();
-        if (o.k === 'ola') { // chegou alguém: quem já está na sala repete o que o serviço talvez não tenha guardado
-          sinal('aqui', c);
-          for (const k of Object.keys(docs)) { delete c.visto[k]; delete c.prazo[k]; }
-        }
+        // Cada sinal diz que versões a pessoa tem. O que faltar a ela é reenviado (na cura, abaixo).
+        const tem = o.t && typeof o.t === 'object' ? o.t : {};
+        for (const k of Object.keys(docs)) if (!(tem[k] >= docs[k].v)) delete c.visto[k];
+        if (o.k === 'ola') sinal('aqui', c);
         if (!antes) aviso.mudou();
         return;
       }
@@ -126,7 +127,7 @@ const Online = (() => {
       if (novo(doc, c.visto[o.k])) c.visto[o.k] = doc;
       if (novo(doc, docs[o.k])) { docs[o.k] = doc; if (o.k[0] === 'c') await decifra(o.k); aviso.mudou(); }
     }
-    async function sinal(k, c) { const s = await cifra({ k, id: eu.id }); for (const x of c ? [c] : con) if (x.desde) x.liga.envia(s, true, 'sinal'); }
+    async function sinal(k, c) { if (fechada) return; const t = {}; for (const x of Object.keys(docs)) t[x] = docs[x].v; const s = await cifra({ k, id: eu.id, t }); for (const x of c ? [c] : con) if (x.desde) x.liga.envia(s, true, 'sinal'); }
     // Reenvia ao serviço o que ele não tem. O dono manda logo; os outros esperam um pouco, para não falarem todos juntos.
     const cura = setInterval(async () => {
       const agora = Date.now();
